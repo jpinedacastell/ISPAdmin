@@ -2,12 +2,11 @@ const express = require('express');
 const router = express.Router();
 const { body, validationResult } = require('express-validator');
 const { verifyToken, checkNotAuthenticated } = require('../middleware/auth');
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const db = require('../config/database');
 const { ejecutarComo } = require('../config/contextoDemo');
 const { bloquearEnDemo } = require('../middleware/modoDemo');
-const authController = require('../controllers/authController'); // Esta línea importa el archivo que acabas de crear.
+const authController = require('../controllers/authController');
+const authService = require('../services/auth');
+const { RESULTADO_PASSWORD } = require('../services/auth/AuthService');
 
 // Validaciones
 const validarLogin = [
@@ -30,25 +29,10 @@ router.post('/login', validarLogin, async (req, res) => {
     try {
         const { usuario, password } = req.body;
 
-        // Buscar usuario en la base de datos
         // El usuario demo solo existe en la base demo
         const esDemo = Boolean(process.env.DEMO_USUARIO) && usuario === process.env.DEMO_USUARIO;
-        const [usuarios] = await ejecutarComo(esDemo, () =>
-            db.query('SELECT * FROM administradores WHERE usuario = ?', [usuario]));
-
-        if (usuarios.length === 0) {
-            return res.status(401).json({
-                success: false,
-                error: 'Usuario o contraseña incorrectos'
-            });
-        }
-
-        const user = usuarios[0];
-
-        // Verificar contraseña con bcrypt
-        const validPassword = await bcrypt.compare(password, user.password);
-
-        if (!validPassword) {
+        const admin = await ejecutarComo(esDemo, () => authService.autenticar(usuario, password));
+        if (!admin) {
             return res.status(401).json({
                 success: false,
                 error: 'Usuario o contraseña incorrectos'
@@ -56,13 +40,7 @@ router.post('/login', validarLogin, async (req, res) => {
         }
 
         // Guardar usuario en sesión
-        req.session.user = {
-            id: user.id,
-            usuario: user.usuario,
-            nombre: user.nombre,
-            email: user.email,
-            demo: esDemo
-        };
+        req.session.user = { ...admin, demo: esDemo };
 
         // Asegurarse de que la sesión se guarde antes de responder
         req.session.save((err) => {
@@ -92,11 +70,11 @@ router.post('/login', validarLogin, async (req, res) => {
 // Ruta para obtener perfil
 router.get('/perfil', verifyToken, async (req, res) => {
     try {
-        const [user] = await db.query('SELECT id, usuario, nombre FROM administradores WHERE id = ?', [req.session.user.id]);
-        if (user.length === 0) {
+        const perfil = await authService.perfilBasico(req.session.user.id);
+        if (!perfil) {
             return res.status(404).json({ error: 'Usuario no encontrado' });
         }
-        res.json(user[0]);
+        res.json(perfil);
     } catch (error) {
         console.error('Error al obtener perfil:', error);
         res.status(500).json({ error: 'Error al obtener perfil' });
@@ -113,23 +91,15 @@ router.post('/cambiar-password', verifyToken, bloquearEnDemo(), validarCambioPas
 
         const { passwordActual, passwordNuevo } = req.body;
         
-        // Verificar contraseña actual
-        const [user] = await db.query('SELECT password FROM administradores WHERE id = ?', [req.session.user.id]);
-        if (user.length === 0) {
+        const resultado = await authService.verificarPassword(req.session.user.id, passwordActual);
+        if (resultado === RESULTADO_PASSWORD.USUARIO_NO_ENCONTRADO) {
             return res.status(404).json({ error: 'Usuario no encontrado' });
         }
-        const validPassword = await bcrypt.compare(passwordActual, user[0].password);
-        
-        if (!validPassword) {
+        if (resultado === RESULTADO_PASSWORD.INCORRECTA) {
             return res.status(401).json({ error: 'Contraseña actual incorrecta' });
         }
 
-        // Encriptar nueva contraseña
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(passwordNuevo, salt);
-
-        // Actualizar contraseña
-        await db.query('UPDATE administradores SET password = ? WHERE id = ?', [hashedPassword, req.session.user.id]);
+        await authService.cambiarPassword(req.session.user.id, passwordNuevo);
 
         res.json({ message: 'Contraseña actualizada exitosamente' });
     } catch (error) {
