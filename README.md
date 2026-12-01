@@ -63,6 +63,7 @@ src/routes/      src/services/            src/repositories/
 ├── public/               Archivos públicos (imágenes, verificacion.txt)
 ├── practica-5/           Clínica de código: enfermo.js, sano.js, pruebas y diagnóstico
 ├── practica-6/           Arquitectura: diagramas C4 (contexto y contenedores)
+├── practica-7/           Eventos, cola outbox, caché y escalabilidad (antes y después)
 └── docs/                 Guion de la presentación y documentación
 ```
 
@@ -112,6 +113,7 @@ pm2 restart ISP-Admin   # después de actualizar el código
 
 ```bash
 npm run test:practica5   # clínica de código: mismas pruebas para enfermo.js y sano.js
+npm run test:practica7   # arquitectura: eventos, cola y caché
 npm run check:db         # revisa que solo los repositorios usen la base de datos
 npm test                 # ambas
 ```
@@ -128,4 +130,6 @@ npm test                 # ambas
 
 - [`practica-5/`](practica-5/): clínica de código (enfermo, sano, pruebas y diagnóstico).
 - [`practica-6/arquitectura.md`](practica-6/arquitectura.md): arquitectura del sistema con el modelo C4 (niveles 1 y 2).
+- [`practica-7/`](practica-7/): registro de pagos con eventos, cola outbox y caché, con su ADR.
 - [`docs/GUION_CLEAN_CODE.md`](docs/GUION_CLEAN_CODE.md): guion de la presentación de Clean Code y SOLID.
+- [`docs/GUION_PRACTICA_7.md`](docs/GUION_PRACTICA_7.md): guion del video del módulo 7, arquitecturas web y escalabilidad.
