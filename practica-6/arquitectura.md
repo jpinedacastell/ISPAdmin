@@ -99,4 +99,13 @@ C4Container
 
 ---
 
+## Registros de decisiones (ADR)
+
+Las decisiones más importantes están escritas con su contexto, opciones y consecuencias en [`docs/adr/`](../docs/adr/):
+
+- [ADR-001 · Monolito modular con eventos y cola outbox](../docs/adr/ADR-001-monolito-modular-con-eventos.md)
+- [ADR-002 · Autenticación con sesiones del servidor guardadas en MariaDB](../docs/adr/ADR-002-sesiones-en-mariadb.md)
+
+---
+
 **Código de verificación:** `LEARN-CAP-7AA6B634`

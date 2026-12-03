@@ -132,4 +132,5 @@ npm test                 # ambas
 - [`practica-6/arquitectura.md`](practica-6/arquitectura.md): arquitectura del sistema con el modelo C4 (niveles 1 y 2).
 - [`practica-7/`](practica-7/): registro de pagos con eventos, cola outbox y caché, con su ADR.
 - [`docs/GUION_CLEAN_CODE.md`](docs/GUION_CLEAN_CODE.md): guion de la presentación de Clean Code y SOLID.
+- [`docs/adr/`](docs/adr/): decisiones de arquitectura, ADR-001 y ADR-002.
 - [`docs/GUION_PRACTICA_7.md`](docs/GUION_PRACTICA_7.md): guion del video del módulo 7, arquitecturas web y escalabilidad.

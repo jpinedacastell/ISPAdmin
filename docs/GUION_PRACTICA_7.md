@@ -49,7 +49,7 @@ Señala cada caja del diagrama mientras hablas:
 
 ## 3. Monolito, microservicios o serverless · 1 min 30 s
 
-**Pantalla:** `practica-7/ADR-001-monolito-modular-con-eventos.md`, tabla de opciones.
+**Pantalla:** `docs/adr/ADR-001-monolito-modular-con-eventos.md`, tabla de opciones.
 
 > "Para resolverlo escribí mi primer ADR, un registro de decisión de arquitectura. Evalué tres opciones sin casarme con ninguna:"
 
