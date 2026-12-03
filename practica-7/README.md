@@ -35,7 +35,7 @@ flowchart LR
 
 | Tema del módulo | Dónde está |
 |---|---|
-| Monolito, microservicios, serverless | [`ADR-001-monolito-modular-con-eventos.md`](ADR-001-monolito-modular-con-eventos.md) |
+| Monolito, microservicios, serverless | [`docs/adr/ADR-001-monolito-modular-con-eventos.md`](../docs/adr/ADR-001-monolito-modular-con-eventos.md) |
 | Event-driven y mensajería | [`despues/eventos.js`](despues/eventos.js), [`despues/colaEventos.js`](despues/colaEventos.js), [`despues/worker.js`](despues/worker.js), [`despues/suscriptores/`](despues/suscriptores/), [`sql/001_eventos.sql`](sql/001_eventos.sql) |
 | Escalabilidad: caché | [`despues/cacheConTTL.js`](despues/cacheConTTL.js) |
 | Escalabilidad: trabajo asíncrono | El worker y la cola |
