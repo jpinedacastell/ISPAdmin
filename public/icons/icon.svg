@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#1d4ed8"/>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="34">
+    <path d="M136 236a170 170 0 0 1 240 0"/>
+    <path d="M186 290a100 100 0 0 1 140 0"/>
+  </g>
+  <circle cx="256" cy="348" r="26" fill="#ffffff"/>
+  <text x="256" y="452" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif" font-size="64" font-weight="bold" fill="#ffffff">ISP</text>
+</svg>
