@@ -1,0 +1,1030 @@
+{
+  "generado_at": "2026-12-04T04:42:36Z",
+  "motor": "mariadb",
+  "nota_politicas": "MariaDB no soporta RLS. Las políticas se aplican en la aplicación con el middleware verifyToken, que exige sesión de administrador en cada ruta que accede a estas tablas.",
+  "tablas": [
+    {
+      "nombre": "administradores",
+      "filas": 1,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "usuario",
+          "tipo": "varchar(50)",
+          "nulo": false
+        },
+        {
+          "nombre": "password",
+          "tipo": "varchar(255)",
+          "nulo": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "varchar(100)",
+          "nulo": false
+        },
+        {
+          "nombre": "email",
+          "tipo": "varchar(100)",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "email",
+        "usuario"
+      ],
+      "relaciones": [],
+      "politicas_rls": [
+        "administradores_login_con_bcrypt",
+        "administradores_password_nunca_se_envia",
+        "administradores_perfil_solo_sesion_propia"
+      ]
+    },
+    {
+      "nombre": "clientes",
+      "filas": 24,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "dni",
+          "tipo": "varchar(20)",
+          "nulo": true
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "varchar(100)",
+          "nulo": false
+        },
+        {
+          "nombre": "apellido",
+          "tipo": "varchar(100)",
+          "nulo": false
+        },
+        {
+          "nombre": "email",
+          "tipo": "varchar(100)",
+          "nulo": true
+        },
+        {
+          "nombre": "telefono",
+          "tipo": "varchar(20)",
+          "nulo": false
+        },
+        {
+          "nombre": "direccion",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "estado",
+          "tipo": "enum('activo','inactivo')",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "dni",
+        "email"
+      ],
+      "relaciones": [],
+      "politicas_rls": [
+        "clientes_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "cliente_plan",
+      "filas": 30,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "cliente_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "plan_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha_inicio",
+          "tipo": "date",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha_fin",
+          "tipo": "date",
+          "nulo": true
+        },
+        {
+          "nombre": "activo",
+          "tipo": "tinyint(1)",
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "cliente_id",
+        "plan_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "cliente_id",
+          "referencia": "clientes.id"
+        },
+        {
+          "columna": "plan_id",
+          "referencia": "planes.id"
+        }
+      ],
+      "politicas_rls": [
+        "cliente_plan_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "config_facturacion",
+      "filas": 1,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "dia_generacion",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "dias_vencimiento",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "prefijo_factura",
+          "tipo": "varchar(10)",
+          "nulo": false
+        },
+        {
+          "nombre": "ultimo_numero",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp",
+          "nulo": true
+        }
+      ],
+      "indices": [],
+      "relaciones": [],
+      "politicas_rls": [
+        "config_facturacion_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "config_sistema",
+      "filas": 1,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "nombre_sistema",
+          "tipo": "varchar(60)",
+          "nulo": false
+        },
+        {
+          "nombre": "logo_url",
+          "tipo": "varchar(255)",
+          "nulo": false
+        },
+        {
+          "nombre": "empresa_nombre",
+          "tipo": "varchar(100)",
+          "nulo": true
+        },
+        {
+          "nombre": "empresa_rtn",
+          "tipo": "varchar(20)",
+          "nulo": true
+        },
+        {
+          "nombre": "empresa_telefono",
+          "tipo": "varchar(30)",
+          "nulo": true
+        },
+        {
+          "nombre": "empresa_direccion",
+          "tipo": "varchar(200)",
+          "nulo": true
+        },
+        {
+          "nombre": "empresa_email",
+          "tipo": "varchar(100)",
+          "nulo": true
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp",
+          "nulo": false
+        }
+      ],
+      "indices": [],
+      "relaciones": [],
+      "politicas_rls": [
+        "config_sistema_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "contratos",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "cliente_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "plan_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha_inicio",
+          "tipo": "date",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha_fin",
+          "tipo": "date",
+          "nulo": true
+        },
+        {
+          "nombre": "estado",
+          "tipo": "enum('activo','inactivo','suspendido')",
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "cliente_id",
+        "plan_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "cliente_id",
+          "referencia": "clientes.id"
+        },
+        {
+          "columna": "plan_id",
+          "referencia": "planes.id"
+        }
+      ],
+      "politicas_rls": [
+        "contratos_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "facturas",
+      "filas": 242,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "cliente_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "plan_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "numero_factura",
+          "tipo": "varchar(20)",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha_emision",
+          "tipo": "date",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha_vencimiento",
+          "tipo": "date",
+          "nulo": false
+        },
+        {
+          "nombre": "mes_facturado",
+          "tipo": "date",
+          "nulo": false
+        },
+        {
+          "nombre": "monto",
+          "tipo": "decimal(10,2)",
+          "nulo": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "enum('pendiente','pagada','vencida')",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha_pago",
+          "tipo": "date",
+          "nulo": true
+        },
+        {
+          "nombre": "metodo_pago",
+          "tipo": "varchar(50)",
+          "nulo": true
+        },
+        {
+          "nombre": "notas",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "descuentos",
+          "tipo": "longtext",
+          "nulo": true
+        },
+        {
+          "nombre": "descuento_porcentaje",
+          "tipo": "decimal(5,2)",
+          "nulo": true
+        },
+        {
+          "nombre": "descuento_monto",
+          "tipo": "decimal(10,2)",
+          "nulo": true
+        },
+        {
+          "nombre": "motivo_descuento",
+          "tipo": "varchar(255)",
+          "nulo": true
+        },
+        {
+          "nombre": "monto_pagado",
+          "tipo": "decimal(10,2)",
+          "nulo": false
+        },
+        {
+          "nombre": "pago_recibido",
+          "tipo": "decimal(10,2)",
+          "nulo": false
+        },
+        {
+          "nombre": "credito_aplicado",
+          "tipo": "decimal(10,2)",
+          "nulo": false
+        },
+        {
+          "nombre": "abono_siguiente",
+          "tipo": "decimal(10,2)",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "idx_estado",
+        "idx_fecha_emision",
+        "idx_fecha_vencimiento",
+        "plan_id",
+        "unique_factura_mes"
+      ],
+      "relaciones": [
+        {
+          "columna": "cliente_id",
+          "referencia": "clientes.id"
+        },
+        {
+          "columna": "plan_id",
+          "referencia": "planes.id"
+        }
+      ],
+      "politicas_rls": [
+        "facturas_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "movimientos_financieros",
+      "filas": 134,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "enum('ingreso','egreso')",
+          "nulo": false
+        },
+        {
+          "nombre": "monto",
+          "tipo": "decimal(10,2)",
+          "nulo": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "varchar(255)",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "cliente_id",
+          "tipo": "int(11)",
+          "nulo": true
+        },
+        {
+          "nombre": "factura_id",
+          "tipo": "int(11)",
+          "nulo": true
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "varchar(100)",
+          "nulo": true
+        },
+        {
+          "nombre": "usuario_id",
+          "tipo": "int(11)",
+          "nulo": true
+        },
+        {
+          "nombre": "usuario_nombre",
+          "tipo": "varchar(100)",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "cliente_id",
+        "factura_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "cliente_id",
+          "referencia": "clientes.id"
+        },
+        {
+          "columna": "factura_id",
+          "referencia": "facturas.id"
+        }
+      ],
+      "politicas_rls": [
+        "movimientos_financieros_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "pagos",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "varchar(255)",
+          "nulo": false
+        },
+        {
+          "nombre": "monto",
+          "tipo": "decimal(10,2)",
+          "nulo": false
+        },
+        {
+          "nombre": "fecha_pago",
+          "tipo": "date",
+          "nulo": false
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "varchar(100)",
+          "nulo": false
+        },
+        {
+          "nombre": "metodo_pago",
+          "tipo": "varchar(50)",
+          "nulo": true
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "varchar(255)",
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp",
+          "nulo": true
+        }
+      ],
+      "indices": [],
+      "relaciones": [],
+      "politicas_rls": [
+        "pagos_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "planes",
+      "filas": 4,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "varchar(100)",
+          "nulo": false
+        },
+        {
+          "nombre": "velocidad_descarga",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "velocidad_subida",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "precio",
+          "tipo": "decimal(10,2)",
+          "nulo": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "activo",
+          "tipo": "tinyint(1)",
+          "nulo": true
+        }
+      ],
+      "indices": [],
+      "relaciones": [],
+      "politicas_rls": [
+        "planes_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "reportes",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "cliente_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "tipo_reporte",
+          "tipo": "enum('Fallo de servicio','Cable dañado','Poste caído','Problema de facturación','Otro')",
+          "nulo": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "direccion_incidente",
+          "tipo": "varchar(255)",
+          "nulo": true
+        },
+        {
+          "nombre": "estado",
+          "tipo": "enum('Nuevo','En revisión','Asignado','Resuelto','Cerrado')",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "cliente_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "cliente_id",
+          "referencia": "clientes.id"
+        }
+      ],
+      "politicas_rls": [
+        "reportes_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "servicios_catalogo",
+      "filas": 1,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "varchar(150)",
+          "nulo": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "precio",
+          "tipo": "decimal(10,2)",
+          "nulo": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "tinyint(1)",
+          "nulo": true
+        }
+      ],
+      "indices": [],
+      "relaciones": [],
+      "politicas_rls": [
+        "servicios_catalogo_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "sessions",
+      "filas": 54,
+      "columnas": [
+        {
+          "nombre": "session_id",
+          "tipo": "varchar(128)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "expires",
+          "tipo": "int(11) unsigned",
+          "nulo": false
+        },
+        {
+          "nombre": "data",
+          "tipo": "mediumtext",
+          "nulo": true
+        }
+      ],
+      "indices": [],
+      "relaciones": [],
+      "politicas_rls": [
+        "sessions_solo_express_session_servidor"
+      ]
+    },
+    {
+      "nombre": "tickets",
+      "filas": 7,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "cliente_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "usuario_apertura_id",
+          "tipo": "int(11)",
+          "nulo": true
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "varchar(255)",
+          "nulo": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nulo": true
+        },
+        {
+          "nombre": "estado",
+          "tipo": "enum('pendiente','en_proceso','resuelto','cerrado')",
+          "nulo": false
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "enum('baja','media','alta','urgente')",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp",
+          "nulo": true
+        },
+        {
+          "nombre": "costo_total",
+          "tipo": "decimal(10,2)",
+          "nulo": true
+        },
+        {
+          "nombre": "estado_pago",
+          "tipo": "enum('pendiente','pagado','exonerado')",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "cliente_id",
+        "fk_ticket_admin_apertura"
+      ],
+      "relaciones": [
+        {
+          "columna": "cliente_id",
+          "referencia": "clientes.id"
+        },
+        {
+          "columna": "usuario_apertura_id",
+          "referencia": "administradores.id"
+        }
+      ],
+      "politicas_rls": [
+        "tickets_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "ticket_comentarios",
+      "filas": 6,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "ticket_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "usuario_id",
+          "tipo": "int(11)",
+          "nulo": true
+        },
+        {
+          "nombre": "comentario",
+          "tipo": "text",
+          "nulo": false
+        },
+        {
+          "nombre": "foto_url",
+          "tipo": "varchar(255)",
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "ticket_id",
+        "usuario_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "ticket_id",
+          "referencia": "tickets.id"
+        },
+        {
+          "columna": "usuario_id",
+          "referencia": "administradores.id"
+        }
+      ],
+      "politicas_rls": [
+        "ticket_comentarios_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "ticket_costos",
+      "filas": 5,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "ticket_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "varchar(255)",
+          "nulo": false
+        },
+        {
+          "nombre": "monto",
+          "tipo": "decimal(10,2)",
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp",
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "ticket_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "ticket_id",
+          "referencia": "tickets.id"
+        }
+      ],
+      "politicas_rls": [
+        "ticket_costos_solo_admin_con_sesion"
+      ]
+    },
+    {
+      "nombre": "ticket_servicios",
+      "filas": 2,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "int(11)",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "ticket_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "servicio_id",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "cantidad",
+          "tipo": "int(11)",
+          "nulo": false
+        },
+        {
+          "nombre": "precio_unitario",
+          "tipo": "decimal(10,2)",
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "servicio_id",
+        "ticket_id"
+      ],
+      "relaciones": [
+        {
+          "columna": "servicio_id",
+          "referencia": "servicios_catalogo.id"
+        },
+        {
+          "columna": "ticket_id",
+          "referencia": "tickets.id"
+        }
+      ],
+      "politicas_rls": [
+        "ticket_servicios_solo_admin_con_sesion"
+      ]
+    }
+  ]
+}
