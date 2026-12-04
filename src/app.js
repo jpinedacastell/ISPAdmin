@@ -33,13 +33,16 @@ const reportesRoutes = require('./routes/reportesRoutes');
 const ticketsRoutes = require('./routes/ticketsRoutes');
 const contabilidadRoutes = require('./routes/contabilidadRoutes');
 const userRoutes = require('./routes/userRoutes');
+const healthRoutes = require('./routes/healthRoutes');
 
 const { verifyToken } = require('./middleware/auth');
+const { seguridadHeaders } = require('./middleware/seguridadHeaders');
 const { cargarConfiguracionSistema } = require('./middleware/configuracionSistema');
 const { CONFIG_POR_DEFECTO } = require('./domain/configuracion/configuracionSistema');
 
 // Crear aplicación Express
 const app = express();
+app.disable('x-powered-by');
 
 // Configurar EJS como motor de vistas
 app.set('view engine', 'ejs');
@@ -49,6 +52,7 @@ app.set('views', path.join(__dirname, 'views'));
 app.locals.sistema = CONFIG_POR_DEFECTO;
 
 // Middleware básico
+app.use(seguridadHeaders);
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -60,6 +64,9 @@ app.use('/js', express.static(path.join(__dirname, 'public/js')));
 app.use('/css', express.static(path.join(__dirname, 'public/css')));
 app.use('/img', express.static(path.join(__dirname, '../public/img')));
 app.use(express.static('public'));
+
+// Healthcheck antes de sesión y CSRF para que no cree sesiones ni cookies
+app.use('/api', healthRoutes);
 
 // Configuración de sesión
 const MySQLStore = MySQLStoreFactory(session);
