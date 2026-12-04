@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /auth/login
+Disallow: /dashboard
+Disallow: /clientes
+Disallow: /planes
+Disallow: /facturacion
+Disallow: /pagos
+Disallow: /reportes
+Disallow: /tickets
+Disallow: /contabilidad
+Disallow: /api/

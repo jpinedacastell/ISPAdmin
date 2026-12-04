@@ -4,10 +4,12 @@ const db = require('../config/database');
 const { conTransaccion } = require('../database/conTransaccion');
 const { ClienteRepository } = require('./ClienteRepository');
 const { PlanRepository } = require('./PlanRepository');
+const { SaludRepository } = require('./SaludRepository');
 
 const crearRepositorios = (conexion) => ({
     clientes: new ClienteRepository(conexion),
-    planes: new PlanRepository(conexion)
+    planes: new PlanRepository(conexion),
+    salud: new SaludRepository(conexion)
 });
 
 /**

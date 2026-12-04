@@ -1,0 +1,37 @@
+/* Ajustes responsive compartidos por el login y la página sin conexión */
+.pagina-offline {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: #fff;
+    text-align: center;
+    padding: 1.5rem;
+}
+.pagina-offline button {
+    margin-top: 1rem;
+    padding: 0.7rem 1.6rem;
+    border: 0;
+    border-radius: 8px;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 1rem;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .login-card { max-width: 100%; }
+    .login-card .card-body { padding: 1.5rem !important; }
+    .pagina-offline h1 { font-size: 1.6rem; }
+}
+
+/* Celular */
+@media (max-width: 480px) {
+    body { padding: 0.6rem !important; }
+    .login-card { border-radius: 12px; }
+    .login-card .card-body { padding: 1.1rem !important; }
+    .pagina-offline img { width: 72px; height: 72px; }
+}
