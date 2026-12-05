@@ -34,6 +34,7 @@ const ticketsRoutes = require('./routes/ticketsRoutes');
 const contabilidadRoutes = require('./routes/contabilidadRoutes');
 const userRoutes = require('./routes/userRoutes');
 const healthRoutes = require('./routes/healthRoutes');
+const riesgoRoutes = require('./routes/riesgoRoutes');
 
 const { verifyToken } = require('./middleware/auth');
 const { seguridadHeaders } = require('./middleware/seguridadHeaders');
@@ -134,6 +135,7 @@ app.use('/pagos', pagosRoutes);
 app.use('/reportes', reportesRoutes);
 app.use('/tickets', ticketsRoutes);
 app.use('/contabilidad', contabilidadRoutes);
+app.use('/riesgo', riesgoRoutes);
 app.use('/', userRoutes);
 
 // Ruta raíz
