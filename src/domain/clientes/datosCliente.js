@@ -2,7 +2,7 @@
 
 const DNI_LONGITUD = 13;
 const DNI_PATRON = new RegExp(`^\\d{${DNI_LONGITUD}}$`);
-const EMAIL_PATRON = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATRON = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 /**
  * @typedef {object} DatosCliente

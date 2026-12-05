@@ -70,6 +70,12 @@ describe('validarDatosCliente', () => {
         assert.equal(validarDatosCliente(d, { requierePlan: true }), 'El email no tiene un formato válido');
     });
 
+    it('rechaza dominios con puntos seguidos o al inicio', () => {
+        for (const email of ['ana@correo..com', 'ana@.com']) {
+            assert.equal(validarDatosCliente({ ...datosValidos(), email }, { requierePlan: true }), 'El email no tiene un formato válido');
+        }
+    });
+
     it('dni y email vacíos son válidos', () => {
         const d = { ...datosValidos(), dni: null, email: null };
         assert.equal(validarDatosCliente(d, { requierePlan: true }), null);
