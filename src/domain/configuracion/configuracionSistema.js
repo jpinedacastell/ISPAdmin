@@ -35,7 +35,7 @@ const FORMATOS_LOGO = Object.freeze({
 });
 const LOGO_TAMANO_MAX_BYTES = 2 * 1024 * 1024;
 
-const EMAIL_PATRON = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATRON = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 /** @param {unknown} valor */
 const texto = (valor) => String(valor ?? '').trim();
