@@ -130,7 +130,7 @@ class ClienteService {
 // Solo cambia el plan si es distinto al vigente; el anterior se cierra con la fecha de hoy
 async function cambiarPlanSiCorresponde(clientes, id, planId) {
     const actual = await clientes.planVigente(id);
-    const cambio = (!actual && planId) || (actual && actual.plan_id !== parseInt(String(planId)));
+    const cambio = (!actual && planId) || (actual && actual.plan_id !== Number.parseInt(String(planId), 10));
     if (!cambio) return;
 
     if (actual) await clientes.cerrarPlanVigente(id);
