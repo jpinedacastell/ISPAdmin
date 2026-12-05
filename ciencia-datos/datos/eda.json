@@ -1,0 +1,450 @@
+{
+ "log": {
+  "extraidas": 242,
+  "clientesRegistradosDespues": 15,
+  "excluidasDescuento": 12,
+  "excluidasRetroactivas": 21,
+  "recuperadas": 50,
+  "montoImputado": 76,
+  "metodoNormalizado": 9,
+  "final": 209
+ },
+ "eda": {
+  "clientes": 24,
+  "pagadas": 144,
+  "pendientes": 65,
+  "tasa_atraso": 0.7416267942583732,
+  "tasa_atraso_pagadas": 0.625,
+  "pagadas_a_tiempo": 54,
+  "pagadas_tarde": 90,
+  "dias_prom_pagadas": 37.75,
+  "dias_mediana_pagadas": 14,
+  "dias_min": -15,
+  "dias_max": 212,
+  "deuda_pendiente": 35300,
+  "dias_prom_pendientes": 128.46153846153845,
+  "ingreso_cobrado": 75424.97,
+  "rangos": [
+   [
+    "Antes del vencimiento",
+    53,
+    0
+   ],
+   [
+    "El mismo día",
+    1,
+    0
+   ],
+   [
+    "1 a 15 días",
+    19,
+    12
+   ],
+   [
+    "16 a 30 días",
+    11,
+    0
+   ],
+   [
+    "31 a 90 días",
+    31,
+    16
+   ],
+   [
+    "Más de 90 días",
+    29,
+    37
+   ]
+  ],
+  "porPlan": [
+   {
+    "plan": "Premium 50MB",
+    "precio": 1000,
+    "n": 1,
+    "atr": 1,
+    "pend": 0
+   },
+   {
+    "plan": "Basico 15MB",
+    "precio": 500,
+    "n": 149,
+    "atr": 118,
+    "pend": 46
+   },
+   {
+    "plan": "Estándar 25MB",
+    "precio": 600,
+    "n": 37,
+    "atr": 20,
+    "pend": 7
+   },
+   {
+    "plan": "Estandar 30MB",
+    "precio": 675,
+    "n": 22,
+    "atr": 16,
+    "pend": 12
+   }
+  ],
+  "porMes": [
+   {
+    "mes": "2025-05",
+    "n": 1,
+    "atr": 1,
+    "pend": 0
+   },
+   {
+    "mes": "2025-06",
+    "n": 4,
+    "atr": 3,
+    "pend": 0
+   },
+   {
+    "mes": "2025-07",
+    "n": 6,
+    "atr": 4,
+    "pend": 0
+   },
+   {
+    "mes": "2025-08",
+    "n": 7,
+    "atr": 3,
+    "pend": 0
+   },
+   {
+    "mes": "2025-09",
+    "n": 8,
+    "atr": 5,
+    "pend": 0
+   },
+   {
+    "mes": "2025-10",
+    "n": 7,
+    "atr": 6,
+    "pend": 0
+   },
+   {
+    "mes": "2025-11",
+    "n": 10,
+    "atr": 7,
+    "pend": 1
+   },
+   {
+    "mes": "2025-12",
+    "n": 9,
+    "atr": 8,
+    "pend": 2
+   },
+   {
+    "mes": "2026-01",
+    "n": 10,
+    "atr": 8,
+    "pend": 2
+   },
+   {
+    "mes": "2026-02",
+    "n": 10,
+    "atr": 8,
+    "pend": 2
+   },
+   {
+    "mes": "2026-03",
+    "n": 13,
+    "atr": 9,
+    "pend": 3
+   },
+   {
+    "mes": "2026-04",
+    "n": 13,
+    "atr": 9,
+    "pend": 4
+   },
+   {
+    "mes": "2026-05",
+    "n": 13,
+    "atr": 12,
+    "pend": 4
+   },
+   {
+    "mes": "2026-06",
+    "n": 16,
+    "atr": 10,
+    "pend": 5
+   },
+   {
+    "mes": "2026-07",
+    "n": 17,
+    "atr": 15,
+    "pend": 7
+   },
+   {
+    "mes": "2026-08",
+    "n": 15,
+    "atr": 11,
+    "pend": 7
+   },
+   {
+    "mes": "2026-09",
+    "n": 17,
+    "atr": 12,
+    "pend": 8
+   },
+   {
+    "mes": "2026-10",
+    "n": 17,
+    "atr": 12,
+    "pend": 8
+   },
+   {
+    "mes": "2026-11",
+    "n": 16,
+    "atr": 12,
+    "pend": 12
+   }
+  ],
+  "porMetodo": [
+   [
+    "Sin dato",
+    [
+     50,
+     35
+    ]
+   ],
+   [
+    "Efectivo",
+    [
+     76,
+     50
+    ]
+   ],
+   [
+    "Transferencia",
+    [
+     18,
+     5
+    ]
+   ]
+  ],
+  "porCliente": [
+   {
+    "id": 6,
+    "n": 17,
+    "tasa": 1,
+    "pend": 9,
+    "deuda": 4500
+   },
+   {
+    "id": 12,
+    "n": 18,
+    "tasa": 1,
+    "pend": 4,
+    "deuda": 2000
+   },
+   {
+    "id": 13,
+    "n": 18,
+    "tasa": 0.3888888888888889,
+    "pend": 0,
+    "deuda": 0
+   },
+   {
+    "id": 14,
+    "n": 14,
+    "tasa": 1,
+    "pend": 6,
+    "deuda": 3000
+   },
+   {
+    "id": 15,
+    "n": 13,
+    "tasa": 1,
+    "pend": 9,
+    "deuda": 6075
+   },
+   {
+    "id": 20,
+    "n": 7,
+    "tasa": 0.5714285714285714,
+    "pend": 2,
+    "deuda": 1200
+   },
+   {
+    "id": 23,
+    "n": 17,
+    "tasa": 0.8823529411764706,
+    "pend": 3,
+    "deuda": 1500
+   },
+   {
+    "id": 24,
+    "n": 16,
+    "tasa": 0.9375,
+    "pend": 4,
+    "deuda": 2000
+   },
+   {
+    "id": 28,
+    "n": 5,
+    "tasa": 0.4,
+    "pend": 0,
+    "deuda": 0
+   },
+   {
+    "id": 29,
+    "n": 11,
+    "tasa": 0.7272727272727273,
+    "pend": 8,
+    "deuda": 4000
+   },
+   {
+    "id": 30,
+    "n": 10,
+    "tasa": 0.9,
+    "pend": 5,
+    "deuda": 3000
+   },
+   {
+    "id": 31,
+    "n": 10,
+    "tasa": 0.7,
+    "pend": 4,
+    "deuda": 2000
+   },
+   {
+    "id": 32,
+    "n": 4,
+    "tasa": 0.75,
+    "pend": 3,
+    "deuda": 2025
+   },
+   {
+    "id": 33,
+    "n": 9,
+    "tasa": 0.3333333333333333,
+    "pend": 1,
+    "deuda": 500
+   },
+   {
+    "id": 34,
+    "n": 8,
+    "tasa": 0.75,
+    "pend": 1,
+    "deuda": 500
+   },
+   {
+    "id": 35,
+    "n": 2,
+    "tasa": 0.5,
+    "pend": 1,
+    "deuda": 500
+   },
+   {
+    "id": 36,
+    "n": 6,
+    "tasa": 0.8333333333333334,
+    "pend": 1,
+    "deuda": 500
+   },
+   {
+    "id": 37,
+    "n": 2,
+    "tasa": 0.5,
+    "pend": 1,
+    "deuda": 500
+   },
+   {
+    "id": 38,
+    "n": 5,
+    "tasa": 0,
+    "pend": 0,
+    "deuda": 0
+   },
+   {
+    "id": 39,
+    "n": 5,
+    "tasa": 1,
+    "pend": 1,
+    "deuda": 500
+   },
+   {
+    "id": 40,
+    "n": 4,
+    "tasa": 0.25,
+    "pend": 1,
+    "deuda": 500
+   },
+   {
+    "id": 41,
+    "n": 3,
+    "tasa": 0,
+    "pend": 0,
+    "deuda": 0
+   },
+   {
+    "id": 42,
+    "n": 3,
+    "tasa": 0,
+    "pend": 0,
+    "deuda": 0
+   },
+   {
+    "id": 43,
+    "n": 2,
+    "tasa": 0.5,
+    "pend": 1,
+    "deuda": 500
+   }
+  ],
+  "porDescuento": [
+   [
+    0,
+    203,
+    0.7536945812807881
+   ],
+   [
+    1,
+    6,
+    0.3333333333333333
+   ]
+  ],
+  "porAntig": [
+   [
+    "0 a 3 meses",
+    81,
+    0.48148148148148145
+   ],
+   [
+    "4 a 12 meses",
+    99,
+    0.9191919191919192
+   ],
+   [
+    "Más de 12 meses",
+    29,
+    0.8620689655172413
+   ]
+  ],
+  "porHistorial": [
+   [
+    "Sin historial",
+    24,
+    0.20833333333333334
+   ],
+   [
+    "Tasa previa 0 a 0.33",
+    52,
+    0.5
+   ],
+   [
+    "Tasa previa 0.34 a 0.66",
+    31,
+    0.7096774193548387
+   ],
+   [
+    "Tasa previa mayor a 0.66",
+    102,
+    1
+   ]
+  ]
+ }
+}

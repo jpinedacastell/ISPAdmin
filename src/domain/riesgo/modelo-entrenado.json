@@ -1,0 +1,56 @@
+{
+  "nombre": "Regresión logística - riesgo de atraso mayor a 30 días",
+  "entrenadoCon": {
+    "facturas": 197,
+    "fechaCorte": "2026-11-30"
+  },
+  "caracteristicas": [
+    "facturas_previas",
+    "sin_historial",
+    "tasa_grave_previa",
+    "prom_dias_atraso_previo",
+    "pendientes_vencidas",
+    "antiguedad_meses",
+    "precio_plan",
+    "tiene_descuento",
+    "dia_vencimiento"
+  ],
+  "medias": [
+    5.284,
+    0.122,
+    0.351,
+    26.329,
+    1.604,
+    5.731,
+    540.355,
+    0.03,
+    17.761
+  ],
+  "desviaciones": [
+    4.407,
+    0.327,
+    0.395,
+    33.863,
+    1.963,
+    4.672,
+    69.914,
+    0.172,
+    8.016
+  ],
+  "coeficientes": [
+    -0.023,
+    -0.213,
+    0.611,
+    0.644,
+    0.675,
+    0.073,
+    0.068,
+    0.005,
+    -0.435
+  ],
+  "intercepto": 0.49,
+  "umbrales": {
+    "medio": 0.4,
+    "alto": 0.7
+  }
+}

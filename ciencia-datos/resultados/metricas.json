@@ -1,0 +1,836 @@
+{
+  "fechaCorte": "2026-11-30",
+  "objetivo": "atraso_grave: 1 si la factura pasa de 30 días de atraso",
+  "dataset": {
+    "etiquetadas": 197,
+    "sinEtiqueta": 12,
+    "positivas": 113,
+    "entrenamiento": 127,
+    "prueba": 70,
+    "positivasPrueba": 41
+  },
+  "particion": "entrenamiento hasta 2026-06, prueba después",
+  "umbral": 0.5,
+  "evaluacionPrincipal": {
+    "Regla simple (línea base)": {
+      "exactitud": 0.814,
+      "precision": 0.85,
+      "recall": 0.829,
+      "f1": 0.84,
+      "auc": 0.811,
+      "matriz": {
+        "vp": 34,
+        "fp": 6,
+        "fn": 7,
+        "vn": 23
+      }
+    },
+    "Regresión logística": {
+      "exactitud": 0.786,
+      "precision": 0.861,
+      "recall": 0.756,
+      "f1": 0.805,
+      "auc": 0.898,
+      "matriz": {
+        "vp": 31,
+        "fp": 5,
+        "fn": 10,
+        "vn": 24
+      }
+    },
+    "Árbol de decisión": {
+      "exactitud": 0.757,
+      "precision": 0.773,
+      "recall": 0.829,
+      "f1": 0.8,
+      "auc": 0.714,
+      "matriz": {
+        "vp": 34,
+        "fp": 10,
+        "fn": 7,
+        "vn": 19
+      }
+    },
+    "Random Forest": {
+      "exactitud": 0.829,
+      "precision": 0.854,
+      "recall": 0.854,
+      "f1": 0.854,
+      "auc": 0.902,
+      "matriz": {
+        "vp": 35,
+        "fp": 6,
+        "fn": 6,
+        "vn": 23
+      }
+    }
+  },
+  "validacionTemporal": {
+    "cortes": [
+      {
+        "entrenamientoHasta": "2026-04",
+        "pruebaHasta": "2026-06",
+        "n": 29,
+        "resultados": {
+          "Regla simple (línea base)": {
+            "exactitud": 1,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "auc": 1,
+            "matriz": {
+              "vp": 18,
+              "fp": 0,
+              "fn": 0,
+              "vn": 11
+            }
+          },
+          "Regresión logística": {
+            "exactitud": 0.862,
+            "precision": 0.818,
+            "recall": 1,
+            "f1": 0.9,
+            "auc": 1,
+            "matriz": {
+              "vp": 18,
+              "fp": 4,
+              "fn": 0,
+              "vn": 7
+            }
+          },
+          "Árbol de decisión": {
+            "exactitud": 0.655,
+            "precision": 0.9,
+            "recall": 0.5,
+            "f1": 0.643,
+            "auc": 0.497,
+            "matriz": {
+              "vp": 9,
+              "fp": 1,
+              "fn": 9,
+              "vn": 10
+            }
+          },
+          "Random Forest": {
+            "exactitud": 0.931,
+            "precision": 0.9,
+            "recall": 1,
+            "f1": 0.947,
+            "auc": 0.987,
+            "matriz": {
+              "vp": 18,
+              "fp": 2,
+              "fn": 0,
+              "vn": 9
+            }
+          }
+        }
+      },
+      {
+        "entrenamientoHasta": "2026-06",
+        "pruebaHasta": "2026-08",
+        "n": 32,
+        "resultados": {
+          "Regla simple (línea base)": {
+            "exactitud": 0.781,
+            "precision": 0.947,
+            "recall": 0.75,
+            "f1": 0.837,
+            "auc": 0.813,
+            "matriz": {
+              "vp": 18,
+              "fp": 1,
+              "fn": 6,
+              "vn": 7
+            }
+          },
+          "Regresión logística": {
+            "exactitud": 0.719,
+            "precision": 0.941,
+            "recall": 0.667,
+            "f1": 0.78,
+            "auc": 0.87,
+            "matriz": {
+              "vp": 16,
+              "fp": 1,
+              "fn": 8,
+              "vn": 7
+            }
+          },
+          "Árbol de decisión": {
+            "exactitud": 0.75,
+            "precision": 0.9,
+            "recall": 0.75,
+            "f1": 0.818,
+            "auc": 0.703,
+            "matriz": {
+              "vp": 18,
+              "fp": 2,
+              "fn": 6,
+              "vn": 6
+            }
+          },
+          "Random Forest": {
+            "exactitud": 0.813,
+            "precision": 0.95,
+            "recall": 0.792,
+            "f1": 0.864,
+            "auc": 0.901,
+            "matriz": {
+              "vp": 19,
+              "fp": 1,
+              "fn": 5,
+              "vn": 7
+            }
+          }
+        }
+      },
+      {
+        "entrenamientoHasta": "2026-08",
+        "pruebaHasta": "2026-11",
+        "n": 38,
+        "resultados": {
+          "Regla simple (línea base)": {
+            "exactitud": 0.842,
+            "precision": 0.762,
+            "recall": 0.941,
+            "f1": 0.842,
+            "auc": 0.852,
+            "matriz": {
+              "vp": 16,
+              "fp": 5,
+              "fn": 1,
+              "vn": 16
+            }
+          },
+          "Regresión logística": {
+            "exactitud": 0.842,
+            "precision": 0.789,
+            "recall": 0.882,
+            "f1": 0.833,
+            "auc": 0.922,
+            "matriz": {
+              "vp": 15,
+              "fp": 4,
+              "fn": 2,
+              "vn": 17
+            }
+          },
+          "Árbol de decisión": {
+            "exactitud": 0.842,
+            "precision": 0.762,
+            "recall": 0.941,
+            "f1": 0.842,
+            "auc": 0.852,
+            "matriz": {
+              "vp": 16,
+              "fp": 5,
+              "fn": 1,
+              "vn": 16
+            }
+          },
+          "Random Forest": {
+            "exactitud": 0.842,
+            "precision": 0.762,
+            "recall": 0.941,
+            "f1": 0.842,
+            "auc": 0.93,
+            "matriz": {
+              "vp": 16,
+              "fp": 5,
+              "fn": 1,
+              "vn": 16
+            }
+          }
+        }
+      }
+    ],
+    "promedio": {
+      "Regla simple (línea base)": {
+        "recall": 0.897,
+        "precision": 0.903,
+        "f1": 0.893,
+        "auc": 0.888
+      },
+      "Regresión logística": {
+        "recall": 0.85,
+        "precision": 0.85,
+        "f1": 0.838,
+        "auc": 0.93
+      },
+      "Árbol de decisión": {
+        "recall": 0.73,
+        "precision": 0.854,
+        "f1": 0.768,
+        "auc": 0.684
+      },
+      "Random Forest": {
+        "recall": 0.911,
+        "precision": 0.871,
+        "f1": 0.884,
+        "auc": 0.939
+      }
+    }
+  },
+  "negocio": {
+    "top5PorMes": {
+      "Regresión logística": [
+        {
+          "mes": "2026-07",
+          "revisados": 5,
+          "aciertos": 5,
+          "gravesDelMes": 14
+        },
+        {
+          "mes": "2026-08",
+          "revisados": 5,
+          "aciertos": 5,
+          "gravesDelMes": 10
+        },
+        {
+          "mes": "2026-09",
+          "revisados": 5,
+          "aciertos": 5,
+          "gravesDelMes": 9
+        },
+        {
+          "mes": "2026-10",
+          "revisados": 5,
+          "aciertos": 5,
+          "gravesDelMes": 8
+        },
+        {
+          "mes": "2026-11",
+          "revisados": 4,
+          "aciertos": 0,
+          "gravesDelMes": 0
+        }
+      ],
+      "Random Forest": [
+        {
+          "mes": "2026-07",
+          "revisados": 5,
+          "aciertos": 5,
+          "gravesDelMes": 14
+        },
+        {
+          "mes": "2026-08",
+          "revisados": 5,
+          "aciertos": 5,
+          "gravesDelMes": 10
+        },
+        {
+          "mes": "2026-09",
+          "revisados": 5,
+          "aciertos": 5,
+          "gravesDelMes": 9
+        },
+        {
+          "mes": "2026-10",
+          "revisados": 5,
+          "aciertos": 5,
+          "gravesDelMes": 8
+        },
+        {
+          "mes": "2026-11",
+          "revisados": 4,
+          "aciertos": 0,
+          "gravesDelMes": 0
+        }
+      ]
+    },
+    "logisticaPorUmbral": {
+      "0.3": {
+        "exactitud": 0.757,
+        "precision": 0.722,
+        "recall": 0.951,
+        "f1": 0.821,
+        "auc": 0.898,
+        "matriz": {
+          "vp": 39,
+          "fp": 15,
+          "fn": 2,
+          "vn": 14
+        }
+      },
+      "0.4": {
+        "exactitud": 0.786,
+        "precision": 0.825,
+        "recall": 0.805,
+        "f1": 0.815,
+        "auc": 0.898,
+        "matriz": {
+          "vp": 33,
+          "fp": 7,
+          "fn": 8,
+          "vn": 22
+        }
+      },
+      "0.5": {
+        "exactitud": 0.786,
+        "precision": 0.861,
+        "recall": 0.756,
+        "f1": 0.805,
+        "auc": 0.898,
+        "matriz": {
+          "vp": 31,
+          "fp": 5,
+          "fn": 10,
+          "vn": 24
+        }
+      },
+      "0.7": {
+        "exactitud": 0.771,
+        "precision": 0.903,
+        "recall": 0.683,
+        "f1": 0.778,
+        "auc": 0.898,
+        "matriz": {
+          "vp": 28,
+          "fp": 3,
+          "fn": 13,
+          "vn": 26
+        }
+      }
+    },
+    "montoAtrasoGravePrueba": 21025,
+    "montoDetectado": {
+      "Regla simple (línea base)": 17525,
+      "Regresión logística (umbral 0.4)": 17025,
+      "Random Forest": 18025
+    },
+    "probabilidadesPrueba": [
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.995,
+        "regla": 1
+      },
+      {
+        "mes": "2026-08",
+        "y": 1,
+        "logistica": 0.993,
+        "regla": 1
+      },
+      {
+        "mes": "2026-09",
+        "y": 1,
+        "logistica": 0.996,
+        "regla": 1
+      },
+      {
+        "mes": "2026-10",
+        "y": 1,
+        "logistica": 0.997,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.902,
+        "regla": 1
+      },
+      {
+        "mes": "2026-08",
+        "y": 1,
+        "logistica": 0.883,
+        "regla": 1
+      },
+      {
+        "mes": "2026-09",
+        "y": 1,
+        "logistica": 0.853,
+        "regla": 1
+      },
+      {
+        "mes": "2026-10",
+        "y": 1,
+        "logistica": 0.904,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 0,
+        "logistica": 0.497,
+        "regla": 0
+      },
+      {
+        "mes": "2026-08",
+        "y": 0,
+        "logistica": 0.327,
+        "regla": 0
+      },
+      {
+        "mes": "2026-09",
+        "y": 0,
+        "logistica": 0.336,
+        "regla": 0
+      },
+      {
+        "mes": "2026-10",
+        "y": 0,
+        "logistica": 0.354,
+        "regla": 0
+      },
+      {
+        "mes": "2026-11",
+        "y": 0,
+        "logistica": 0.349,
+        "regla": 0
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.983,
+        "regla": 1
+      },
+      {
+        "mes": "2026-08",
+        "y": 1,
+        "logistica": 0.971,
+        "regla": 1
+      },
+      {
+        "mes": "2026-09",
+        "y": 1,
+        "logistica": 0.982,
+        "regla": 1
+      },
+      {
+        "mes": "2026-10",
+        "y": 1,
+        "logistica": 0.985,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.999,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.97,
+        "regla": 1
+      },
+      {
+        "mes": "2026-08",
+        "y": 1,
+        "logistica": 0.932,
+        "regla": 1
+      },
+      {
+        "mes": "2026-09",
+        "y": 1,
+        "logistica": 0.936,
+        "regla": 1
+      },
+      {
+        "mes": "2026-10",
+        "y": 1,
+        "logistica": 0.96,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.945,
+        "regla": 1
+      },
+      {
+        "mes": "2026-08",
+        "y": 1,
+        "logistica": 0.881,
+        "regla": 1
+      },
+      {
+        "mes": "2026-09",
+        "y": 1,
+        "logistica": 0.886,
+        "regla": 1
+      },
+      {
+        "mes": "2026-10",
+        "y": 1,
+        "logistica": 0.926,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.963,
+        "regla": 1
+      },
+      {
+        "mes": "2026-08",
+        "y": 1,
+        "logistica": 0.966,
+        "regla": 1
+      },
+      {
+        "mes": "2026-09",
+        "y": 1,
+        "logistica": 0.982,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.958,
+        "regla": 1
+      },
+      {
+        "mes": "2026-08",
+        "y": 1,
+        "logistica": 0.96,
+        "regla": 1
+      },
+      {
+        "mes": "2026-09",
+        "y": 1,
+        "logistica": 0.977,
+        "regla": 1
+      },
+      {
+        "mes": "2026-10",
+        "y": 1,
+        "logistica": 0.988,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.389,
+        "regla": 0
+      },
+      {
+        "mes": "2026-08",
+        "y": 1,
+        "logistica": 0.4,
+        "regla": 1
+      },
+      {
+        "mes": "2026-09",
+        "y": 1,
+        "logistica": 0.417,
+        "regla": 1
+      },
+      {
+        "mes": "2026-10",
+        "y": 1,
+        "logistica": 0.597,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 0,
+        "logistica": 0.368,
+        "regla": 0
+      },
+      {
+        "mes": "2026-08",
+        "y": 0,
+        "logistica": 0.221,
+        "regla": 0
+      },
+      {
+        "mes": "2026-09",
+        "y": 0,
+        "logistica": 0.23,
+        "regla": 0
+      },
+      {
+        "mes": "2026-10",
+        "y": 0,
+        "logistica": 0.246,
+        "regla": 0
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.392,
+        "regla": 0
+      },
+      {
+        "mes": "2026-08",
+        "y": 1,
+        "logistica": 0.46,
+        "regla": 1
+      },
+      {
+        "mes": "2026-09",
+        "y": 0,
+        "logistica": 0.472,
+        "regla": 1
+      },
+      {
+        "mes": "2026-10",
+        "y": 0,
+        "logistica": 0.667,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.358,
+        "regla": 0
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.358,
+        "regla": 0
+      },
+      {
+        "mes": "2026-08",
+        "y": 1,
+        "logistica": 0.59,
+        "regla": 1
+      },
+      {
+        "mes": "2026-09",
+        "y": 1,
+        "logistica": 0.603,
+        "regla": 1
+      },
+      {
+        "mes": "2026-10",
+        "y": 0,
+        "logistica": 0.783,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.358,
+        "regla": 0
+      },
+      {
+        "mes": "2026-08",
+        "y": 0,
+        "logistica": 0.336,
+        "regla": 0
+      },
+      {
+        "mes": "2026-09",
+        "y": 0,
+        "logistica": 0.224,
+        "regla": 0
+      },
+      {
+        "mes": "2026-10",
+        "y": 0,
+        "logistica": 0.239,
+        "regla": 0
+      },
+      {
+        "mes": "2026-11",
+        "y": 0,
+        "logistica": 0.236,
+        "regla": 0
+      },
+      {
+        "mes": "2026-07",
+        "y": 1,
+        "logistica": 0.199,
+        "regla": 0
+      },
+      {
+        "mes": "2026-08",
+        "y": 0,
+        "logistica": 0.844,
+        "regla": 1
+      },
+      {
+        "mes": "2026-09",
+        "y": 0,
+        "logistica": 0.832,
+        "regla": 1
+      },
+      {
+        "mes": "2026-10",
+        "y": 0,
+        "logistica": 0.642,
+        "regla": 1
+      },
+      {
+        "mes": "2026-07",
+        "y": 0,
+        "logistica": 0.107,
+        "regla": 0
+      },
+      {
+        "mes": "2026-08",
+        "y": 0,
+        "logistica": 0.211,
+        "regla": 0
+      },
+      {
+        "mes": "2026-10",
+        "y": 0,
+        "logistica": 0.236,
+        "regla": 0
+      },
+      {
+        "mes": "2026-09",
+        "y": 0,
+        "logistica": 0.182,
+        "regla": 0
+      },
+      {
+        "mes": "2026-10",
+        "y": 0,
+        "logistica": 0.347,
+        "regla": 0
+      },
+      {
+        "mes": "2026-11",
+        "y": 0,
+        "logistica": 0.343,
+        "regla": 0
+      },
+      {
+        "mes": "2026-09",
+        "y": 0,
+        "logistica": 0.11,
+        "regla": 0
+      },
+      {
+        "mes": "2026-10",
+        "y": 0,
+        "logistica": 0.293,
+        "regla": 0
+      },
+      {
+        "mes": "2026-11",
+        "y": 0,
+        "logistica": 0.289,
+        "regla": 0
+      },
+      {
+        "mes": "2026-09",
+        "y": 0,
+        "logistica": 0.146,
+        "regla": 0
+      },
+      {
+        "mes": "2026-10",
+        "y": 1,
+        "logistica": 0.228,
+        "regla": 0
+      }
+    ]
+  },
+  "coeficientes": {
+    "facturas_previas": -0.023,
+    "sin_historial": -0.213,
+    "tasa_grave_previa": 0.611,
+    "prom_dias_atraso_previo": 0.644,
+    "pendientes_vencidas": 0.675,
+    "antiguedad_meses": 0.073,
+    "precio_plan": 0.068,
+    "tiene_descuento": 0.005,
+    "dia_vencimiento": -0.435
+  }
+}

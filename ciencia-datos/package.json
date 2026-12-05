@@ -1,0 +1,16 @@
+{
+  "name": "ispadmin-ciencia-datos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ETL, análisis exploratorio y modelo de riesgo de atraso de ISPAdmin",
+  "scripts": {
+    "etl": "node etl.js",
+    "entrenar": "node entrenar.js",
+    "graficas": "node graficas.js"
+  },
+  "dependencies": {
+    "ml-cart": "^2.1.1",
+    "ml-random-forest": "^2.1.0",
+    "sharp": "^0.33.5"
+  }
+}

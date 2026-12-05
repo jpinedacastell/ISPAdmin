@@ -1,0 +1,149 @@
+<%- include('../partials/header') %>
+
+<%
+    const lempiras = (n) => 'L ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const colorNivel = { alto: 'danger', medio: 'warning', bajo: 'success' };
+    const fecha = (iso) => iso.split('-').reverse().join('/');
+    const valorFactor = (f) => {
+        if (f.variable === 'pendientes_vencidas') return `: ${f.valor}`;
+        if (f.variable === 'prom_dias_atraso_previo') return `: ${Math.round(f.valor)} días`;
+        if (f.variable === 'tasa_grave_previa') return `: ${Math.round(f.valor * 100)} %`;
+        if (f.variable === 'antiguedad_meses') return `: ${f.valor}`;
+        return '';
+    };
+%>
+
+<style>
+    .riesgo-barra { height: 8px; border-radius: 4px; background: #e9ecef; overflow: hidden; min-width: 90px; }
+    .riesgo-barra > div { height: 100%; }
+    .riesgo-factor { font-size: 0.85rem; color: #6c757d; }
+    @media (max-width: 768px) {
+        .riesgo-tabla .col-opcional { display: none; }
+    }
+</style>
+
+<div class="main-content">
+    <div class="container-fluid px-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3 gap-2">
+            <div>
+                <h1 class="h3 mb-1">Riesgo de atraso</h1>
+                <p class="text-muted mb-0">
+                    Probabilidad de que la próxima factura de cada cliente pase de 30 días de atraso.
+                    Calculado el <%= fecha(fechaRef) %>.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="card border-start border-danger border-4 h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Riesgo alto</div>
+                        <div class="h3 mb-0"><%= resumen.alto %> clientes</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-start border-warning border-4 h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Riesgo medio</div>
+                        <div class="h3 mb-0"><%= resumen.medio %> clientes</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-start border-success border-4 h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Riesgo bajo</div>
+                        <div class="h3 mb-0"><%= resumen.bajo %> clientes</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-start border-dark border-4 h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Deuda vencida en riesgo alto</div>
+                        <div class="h3 mb-0"><%= lempiras(deudaRiesgoAlto) %></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <strong>Lista de cobro priorizada</strong>
+                <span class="text-muted small ms-2">Empiece por arriba: son los clientes con más probabilidad de caer en atraso grave.</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 riesgo-tabla">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Cliente</th>
+                                <th>Riesgo</th>
+                                <th>Por qué</th>
+                                <th class="text-end">Deuda vencida</th>
+                                <th class="col-opcional">Servicio</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% lista.forEach((c, i) => { %>
+                                <tr>
+                                    <td class="text-muted"><%= i + 1 %></td>
+                                    <td>
+                                        <div class="fw-semibold"><%= c.nombre %></div>
+                                        <div class="small text-muted"><%= c.plan %><% if (c.telefono) { %> · <%= c.telefono %><% } %></div>
+                                    </td>
+                                    <td style="min-width: 140px;">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-<%= colorNivel[c.nivel] %> text-uppercase"><%= c.nivel %></span>
+                                            <strong><%= Math.round(c.probabilidad * 100) %>%</strong>
+                                        </div>
+                                        <div class="riesgo-barra mt-1">
+                                            <div class="bg-<%= colorNivel[c.nivel] %>" style="width: <%= Math.round(c.probabilidad * 100) %>%;"></div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <% if (c.factores.length) { %>
+                                            <% c.factores.forEach((f) => { %>
+                                                <div class="riesgo-factor">
+                                                    <i class="fas fa-arrow-up text-danger me-1"></i><%= f.descripcion %><%= valorFactor(f) %>
+                                                </div>
+                                            <% }) %>
+                                        <% } else { %>
+                                            <span class="riesgo-factor">Sin señales fuertes de atraso</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-end">
+                                        <%= lempiras(c.deudaVencida) %>
+                                        <% if (c.facturasVencidas) { %><div class="small text-muted"><%= c.facturasVencidas %> factura(s)</div><% } %>
+                                    </td>
+                                    <td class="col-opcional">
+                                        <span class="badge <%= c.servicioActivo ? 'bg-light text-dark border' : 'bg-secondary' %>">
+                                            <%= c.servicioActivo ? 'Activo' : 'Suspendido' %>
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="/clientes/<%= c.id %>" class="btn btn-sm btn-outline-primary">Ver cliente</a>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-light border small mb-4">
+            <i class="fas fa-circle-info me-1"></i>
+            Modelo de regresión logística entrenado con <%= modelo ? modelo.facturas : '' %> facturas hasta el
+            <%= modelo ? fecha(modelo.fechaCorte) : '' %>. En la prueba con facturas de julio a octubre de 2026,
+            los 5 clientes que el modelo puso más arriba cada mes sí pasaron de 30 días de atraso en los 4 meses.
+            Riesgo alto desde 70 %, medio desde 40 %. Es una ayuda para priorizar, no reemplaza el criterio del administrador.
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>
