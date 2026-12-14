@@ -138,22 +138,4 @@ router.get('/logout', (req, res) => {
     });
 });
 
-// Ruta temporal para crear admin (eliminar en producción)
-router.get('/setup', async (req, res) => {
-    try {
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash('admin123', salt);
-        
-        await db.query(`
-            INSERT INTO administradores (usuario, password, nombre) 
-            VALUES (?, ?, ?)
-        `, ['admin', hashedPassword, 'Administrador']);
-        
-        res.send('Administrador creado exitosamente');
-    } catch (error) {
-        console.error('Error:', error);
-        res.status(500).send('Error al crear administrador');
-    }
-});
-
 module.exports = router;
