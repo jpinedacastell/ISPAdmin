@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const { verifyToken } = require('../middleware/auth');
+const { usarBaseSegunSesion } = require('../middleware/modoDemo');
+const { enModoDemo } = require('../config/contextoDemo');
 const db = require('../config/database');
 const multer = require('multer');
 const path = require('path');
@@ -17,6 +19,16 @@ const storage = multer.diskStorage({
     }
 });
 const upload = multer({ storage: storage });
+
+// El usuario demo puede comentar, pero no guardar archivos en el servidor
+const sinArchivos = multer().none();
+function recibirFoto(req, res, next) {
+    if (!enModoDemo()) return upload.single('foto')(req, res, next);
+    return sinArchivos(req, res, (error) => {
+        if (error) return res.status(403).json({ success: false, error: 'La cuenta demo no permite subir fotos.' });
+        return next();
+    });
+}
 
 async function soportaCodigoTicket() {
     if (cacheSoportaCodigoTicket !== null) return cacheSoportaCodigoTicket;
@@ -174,7 +186,8 @@ router.get('/:id(\\d+)', verifyToken, async (req, res) => {
 
 // RUTA PARA AÑADIR UN NUEVO COMENTARIO
 router.post('/:id/comentarios', 
-    [verifyToken, upload.single('foto')],
+    // Al leer el formulario, multer pierde el contexto de la petición; por eso se vuelve a fijar la base
+    [verifyToken, recibirFoto, usarBaseSegunSesion],
     async (req, res) => {
     try {
         // Ahora req.body.comentario y req.file estarán disponibles

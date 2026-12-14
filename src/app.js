@@ -38,6 +38,7 @@ const riesgoRoutes = require('./routes/riesgoRoutes');
 
 const { verifyToken } = require('./middleware/auth');
 const { seguridadHeaders } = require('./middleware/seguridadHeaders');
+const { usarBaseSegunSesion } = require('./middleware/modoDemo');
 const { cargarConfiguracionSistema } = require('./middleware/configuracionSistema');
 const { CONFIG_POR_DEFECTO } = require('./domain/configuracion/configuracionSistema');
 
@@ -103,6 +104,9 @@ app.use(session({
         maxAge: 24 * 60 * 60 * 1000 // 24 horas
     }
 }));
+
+// El usuario demo trabaja con su propia base de datos
+app.use(usarBaseSegunSesion);
 
 // Configuración de mensajes flash
 app.use(flash());

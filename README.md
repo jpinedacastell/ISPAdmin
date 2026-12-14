@@ -91,6 +91,8 @@ Cree el archivo `.env` en la raíz con estas variables:
 | `SESSION_SECRET` | Clave para firmar las sesiones |
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | Clave y duración de los tokens |
 | `CORS_ORIGIN` | Origen permitido para CORS |
+| `DEMO_DB_NAME`, `DEMO_DB_USER`, `DEMO_DB_PASSWORD` | Base de datos de la cuenta demo (opcional) |
+| `DEMO_USUARIO`, `DEMO_PASSWORD` | Acceso de la cuenta demo (opcional) |
 
 > El archivo `.env` no se sube al repositorio.
 
@@ -111,6 +113,14 @@ En producción el sistema corre con PM2:
 ```bash
 pm2 start src/app.js --name ISP-Admin
 pm2 restart ISP-Admin   # después de actualizar el código
+```
+
+## Cuenta demo
+
+El usuario demo entra por el mismo login, pero trabaja con otra base de datos que solo tiene datos ficticios. Esa base necesita su propio usuario de MariaDB, sin permisos sobre la principal. La cuenta demo no puede cambiar la contraseña ni subir archivos.
+
+```bash
+npm run demo:reiniciar   # vuelve a cargar los datos de ejemplo
 ```
 
 ## Pruebas

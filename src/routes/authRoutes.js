@@ -5,6 +5,8 @@ const { verifyToken, checkNotAuthenticated } = require('../middleware/auth');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const db = require('../config/database');
+const { ejecutarComo } = require('../config/contextoDemo');
+const { bloquearEnDemo } = require('../middleware/modoDemo');
 const authController = require('../controllers/authController'); // Esta línea importa el archivo que acabas de crear.
 
 // Validaciones
@@ -29,7 +31,10 @@ router.post('/login', validarLogin, async (req, res) => {
         const { usuario, password } = req.body;
 
         // Buscar usuario en la base de datos
-        const [usuarios] = await db.query('SELECT * FROM administradores WHERE usuario = ?', [usuario]);
+        // El usuario demo solo existe en la base demo
+        const esDemo = Boolean(process.env.DEMO_USUARIO) && usuario === process.env.DEMO_USUARIO;
+        const [usuarios] = await ejecutarComo(esDemo, () =>
+            db.query('SELECT * FROM administradores WHERE usuario = ?', [usuario]));
 
         if (usuarios.length === 0) {
             return res.status(401).json({
@@ -55,7 +60,8 @@ router.post('/login', validarLogin, async (req, res) => {
             id: user.id,
             usuario: user.usuario,
             nombre: user.nombre,
-            email: user.email
+            email: user.email,
+            demo: esDemo
         };
 
         // Asegurarse de que la sesión se guarde antes de responder
@@ -98,7 +104,7 @@ router.get('/perfil', verifyToken, async (req, res) => {
 });
 
 // Ruta para cambiar contraseña
-router.post('/cambiar-password', verifyToken, validarCambioPassword, async (req, res) => {
+router.post('/cambiar-password', verifyToken, bloquearEnDemo(), validarCambioPassword, async (req, res) => {
     try {
         const { passwordActual, passwordNuevo } = req.body;
         
@@ -136,24 +142,6 @@ router.get('/logout', (req, res) => {
         }
         res.redirect('/auth/login');
     });
-});
-
-// Ruta temporal para crear admin (eliminar en producción)
-router.get('/setup', async (req, res) => {
-    try {
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash('admin123', salt);
-        
-        await db.query(`
-            INSERT INTO administradores (usuario, password, nombre) 
-            VALUES (?, ?, ?)
-        `, ['admin', hashedPassword, 'Administrador']);
-        
-        res.send('Administrador creado exitosamente');
-    } catch (error) {
-        console.error('Error:', error);
-        res.status(500).send('Error al crear administrador');
-    }
 });
 
 module.exports = router;

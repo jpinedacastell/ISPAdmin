@@ -11,6 +11,7 @@
     "test:practica5": "node --test practica-5/tests/",
     "test:practica7": "node --test practica-7/tests/",
     "check:db": "node src/scripts/check-db.js",
+    "demo:reiniciar": "node src/database/demo/reiniciar.js",
     "db:export": "node src/database/exportarEsquema.js"
   },
   "dependencies": {

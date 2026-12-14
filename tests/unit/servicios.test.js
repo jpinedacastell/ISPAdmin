@@ -164,6 +164,19 @@ describe('ConfiguracionService', () => {
         assert.equal(nombres(repo).filter((m) => m === 'obtenerSistema').length, 1);
     });
 
+    it('no mezcla la configuración real con la de la demo', async () => {
+        let modo = 'real';
+        const repo = repoFalso({ obtenerSistema: () => ({ nombreSistema: modo }) });
+        const servicio = new ConfiguracionService({ configuracionRepository: repo, claveCache: () => modo });
+        assert.equal((await servicio.obtener()).nombreSistema, 'real');
+        modo = 'demo';
+        assert.equal((await servicio.obtener()).nombreSistema, 'demo');
+        await servicio.guardarGeneral({ nombreSistema: 'otro' });
+        modo = 'real';
+        await servicio.obtener();
+        assert.equal(nombres(repo).filter((m) => m === 'obtenerSistema').length, 2);
+    });
+
     it('usa los valores por defecto si no hay fila', async () => {
         const servicio = new ConfiguracionService({ configuracionRepository: repoFalso({ obtenerSistema: null }) });
         assert.equal(await servicio.obtener(), CONFIG_POR_DEFECTO);
@@ -186,8 +199,8 @@ describe('ConfiguracionService', () => {
         for (const guardar of [() => servicio.guardarGeneral({ nombreSistema: 'B' }), () => servicio.guardarLogo('/img/x.png'), () => servicio.guardarEmpresa({})]) {
             await servicio.obtener();
             await guardar();
-            assert.equal(servicio.cache, null);
         }
+        assert.equal(nombres(repo).filter((m) => m === 'obtenerSistema').length, 3);
         assert.deepEqual(await servicio.obtenerFacturacion(), { diaGeneracion: 1 });
         await servicio.guardarFacturacion({ diaGeneracion: 2 });
         assert.equal(nombres(repo).at(-1), 'guardarFacturacion');
