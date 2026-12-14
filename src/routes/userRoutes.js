@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const router = express.Router();
 const { verifyToken } = require('../middleware/auth');
+const { bloquearEnDemo } = require('../middleware/modoDemo');
 const db = require('../config/database');
 const fs = require('fs');
 const path = require('path');
@@ -125,7 +126,7 @@ function borrarLogoAnterior(logoUrl) {
 }
 
 // El token CSRF va en la URL del formulario: csurf se ejecuta antes que multer
-router.post('/configuracion/logo', verifyToken, (req, res) => {
+router.post('/configuracion/logo', verifyToken, bloquearEnDemo('/configuracion?tab=general'), (req, res) => {
     const volver = '/configuracion?tab=general';
 
     subirLogo(req, res, async (errorSubida) => {
@@ -153,7 +154,7 @@ router.post('/configuracion/logo', verifyToken, (req, res) => {
     });
 });
 
-router.post('/configuracion/password', verifyToken, async (req, res) => {
+router.post('/configuracion/password', verifyToken, bloquearEnDemo('/configuracion?tab=seguridad'), async (req, res) => {
     try {
         const { passwordActual, passwordNuevo, passwordConfirmacion } = req.body;
         const userId = req.session.user?.id;
