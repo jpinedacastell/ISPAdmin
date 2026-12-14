@@ -7,6 +7,7 @@ Sistema web de administración para un proveedor de servicios de internet (ISP):
 > También está publicado en el sitio, en [`/verificacion.txt`](https://ispadmin.conetxahn.com/verificacion.txt) y en la etiqueta `<meta name="verificacion">` de la página de inicio de sesión.
 
 **Sitio:** https://ispadmin.conetxahn.com
+**Presentación y manual:** https://ispadmin.conetxahn.com/presentacion.html
 **Autor:** [jpinedacastell](https://github.com/jpinedacastell)
 
 ---
