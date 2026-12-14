@@ -96,7 +96,7 @@ $(document).ready(function() {
 
     const table = $('#movimientosTable').DataTable({
         ajax: {
-            url: '/contabilidad/list',
+            url: `/contabilidad/list?mes=${mesActual}&anio=${anioActual}`,
             dataSrc: ''
         },
         columns: [
@@ -142,11 +142,10 @@ $(document).ready(function() {
         return parseFloat(valor).toLocaleString('es-HN', { style: 'currency', currency: 'HNL' });
     }
 
-    async function cargarDatosContables() {
+    async function cargarResumen() {
         const mes = $('#filtroMes').val();
         const anio = $('#filtroAnio').val();
 
-        // 1. Cargar resumen
         const summaryResponse = await fetch(`/contabilidad/summary?mes=${mes}&anio=${anio}`);
         const summary = await summaryResponse.json();
         
@@ -155,15 +154,17 @@ $(document).ready(function() {
         const saldo = summary.totalIngresos - summary.totalEgresos;
         $('#saldoMes').text(formatoMoneda(saldo));
         $('#saldoMes').css('color', saldo >= 0 ? 'green' : 'red');
+    }
 
-        // 2. Recargar la tabla con los nuevos filtros
-        table.ajax.url(`/contabilidad/list?mes=${mes}&anio=${anio}`).load();
+    function aplicarFiltros() {
+        cargarResumen();
+        table.ajax.url(`/contabilidad/list?mes=${$('#filtroMes').val()}&anio=${$('#filtroAnio').val()}`).load();
     }
 
     // Evento para cuando cambian los filtros
-    $('#filtroMes, #filtroAnio').on('change', cargarDatosContables);
+    $('#filtroMes, #filtroAnio').on('change', aplicarFiltros);
 
-    // Carga inicial de datos
-    cargarDatosContables();
+    // La tabla ya se carga sola al crearse
+    cargarResumen();
 });
 </script>
