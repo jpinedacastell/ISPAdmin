@@ -39,8 +39,6 @@ Se ejecuta en cada push a `main` y en cada pull request hacia `main`.
 
 Además, `concurrency` cancela un run viejo si llega otro push a la misma rama, y `timeout-minutes: 10` evita que un job se quede colgado.
 
-Hay un segundo workflow, [`check-db.yml`](../.github/workflows/check-db.yml), que revisa que solo la capa `repositories/` use la base de datos.
-
 ## Si un paso falla
 
 El check queda en rojo en el PR y ese cambio no se une ni se despliega, porque producción se actualiza solo desde `main`. Se revisa el log del paso en Actions, se reproduce en local con `npm test` o `npm run test:coverage`, se corrige en la misma rama y el pipeline vuelve a correr solo con el push.
