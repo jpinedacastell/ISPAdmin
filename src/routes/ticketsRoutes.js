@@ -6,24 +6,53 @@ const { enModoDemo } = require('../config/contextoDemo');
 const db = require('../config/database');
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs');
 
 let cacheSoportaCodigoTicket = null;
 
-// Configuración de Multer para la subida de fotos
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'public/uploads/tickets/');
-    },
-    filename: function (req, file, cb) {
-        cb(null, 'ticket-' + req.params.id + '-' + Date.now() + path.extname(file.originalname));
+// Fotos de los comentarios. La carpeta se crea al iniciar porque no viene en el repositorio
+const CARPETA_FOTOS = path.join(__dirname, '../../public/uploads/tickets');
+const URL_FOTOS = '/uploads/tickets/';
+fs.mkdirSync(CARPETA_FOTOS, { recursive: true });
+
+// Solo imágenes; la extensión sale del tipo y no del nombre que manda el navegador
+const FORMATOS_FOTO = Object.freeze({
+    'image/png': '.png',
+    'image/jpeg': '.jpg',
+    'image/webp': '.webp'
+});
+const FOTO_TAMANO_MAX_MB = 5;
+
+const upload = multer({
+    storage: multer.diskStorage({
+        destination: CARPETA_FOTOS,
+        filename: (req, file, cb) => cb(null, `ticket-${req.params.id}-${Date.now()}${FORMATOS_FOTO[file.mimetype]}`)
+    }),
+    limits: { fileSize: FOTO_TAMANO_MAX_MB * 1024 * 1024, files: 1 },
+    fileFilter: (req, file, cb) => {
+        if (FORMATOS_FOTO[file.mimetype]) return cb(null, true);
+        return cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'foto'));
     }
 });
-const upload = multer({ storage: storage });
+
+function mensajeErrorFoto(error) {
+    if (error.code === 'LIMIT_FILE_SIZE') return `La foto no puede pesar más de ${FOTO_TAMANO_MAX_MB} MB.`;
+    if (error.code === 'LIMIT_UNEXPECTED_FILE') return 'Solo se aceptan fotos PNG, JPG o WEBP.';
+    return null;
+}
 
 // El usuario demo puede comentar, pero no guardar archivos en el servidor
 const sinArchivos = multer().none();
 function recibirFoto(req, res, next) {
-    if (!enModoDemo()) return upload.single('foto')(req, res, next);
+    if (!enModoDemo()) {
+        return upload.single('foto')(req, res, (error) => {
+            if (!error) return next();
+            const mensaje = mensajeErrorFoto(error);
+            if (mensaje) return res.status(400).json({ success: false, error: mensaje });
+            console.error('Error al guardar la foto del ticket:', error);
+            return res.status(500).json({ success: false, error: 'No se pudo guardar la foto.' });
+        });
+    }
     return sinArchivos(req, res, (error) => {
         if (error) return res.status(403).json({ success: false, error: 'La cuenta demo no permite subir fotos.' });
         return next();
@@ -194,7 +223,7 @@ router.post('/:id/comentarios',
         const { id: ticket_id } = req.params;
         const { comentario } = req.body;
         const usuario_id = req.session.user.id;
-        const foto_url = req.file ? `/uploads/tickets/${req.file.filename}` : null;
+        const foto_url = req.file ? `${URL_FOTOS}${req.file.filename}` : null;
 
         await db.query(
             'INSERT INTO ticket_comentarios (ticket_id, usuario_id, comentario, foto_url) VALUES (?, ?, ?, ?)',
