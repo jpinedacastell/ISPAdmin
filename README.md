@@ -67,6 +67,7 @@ src/routes/      src/services/            src/repositories/
 ├── practica-6/           Arquitectura: diagramas C4 (contexto y contenedores)
 ├── practica-7/           Eventos, cola outbox, caché y escalabilidad (antes y después)
 ├── practica-8/           Evidencia del pipeline de CI en verde y la URL pública
+├── practica-9/           Bitácora de una sesión con IA y la revisión del diff
 ├── ciencia-datos/        ETL, EDA y modelo de riesgo de atraso (Ciencia de Datos II)
 └── docs/                 Guion de la presentación y documentación
 ```
@@ -146,6 +147,7 @@ npm test                 # ambas
 - [`practica-6/arquitectura.md`](practica-6/arquitectura.md): arquitectura del sistema con el modelo C4 (niveles 1 y 2).
 - [`practica-7/`](practica-7/): registro de pagos con eventos, cola outbox y caché, con su ADR.
 - [`practica-8/evidencia.md`](practica-8/evidencia.md): pipeline de CI en verde, qué corre y la URL pública con HTTPS.
+- [`practica-9/bitacora.md`](practica-9/bitacora.md): sesión con IA para arreglar las fotos de los tickets, con los prompts y la revisión del diff.
 - [`ciencia-datos/`](ciencia-datos/): proyecto final de Ciencia de Datos II, el modelo de riesgo de atraso integrado en la página `/riesgo`.
 - [`docs/GUION_CLEAN_CODE.md`](docs/GUION_CLEAN_CODE.md): guion de la presentación de Clean Code y SOLID.
 - [`docs/adr/`](docs/adr/): decisiones de arquitectura, ADR-001 y ADR-002.
