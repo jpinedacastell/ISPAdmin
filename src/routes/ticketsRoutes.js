@@ -31,13 +31,15 @@ const upload = multer({
     limits: { fileSize: FOTO_TAMANO_MAX_MB * 1024 * 1024, files: 1 },
     fileFilter: (req, file, cb) => {
         if (FORMATOS_FOTO[file.mimetype]) return cb(null, true);
-        return cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'foto'));
+        const error = new Error('Formato de foto no permitido');
+        error.code = 'FORMATO_FOTO';
+        return cb(error);
     }
 });
 
 function mensajeErrorFoto(error) {
     if (error.code === 'LIMIT_FILE_SIZE') return `La foto no puede pesar más de ${FOTO_TAMANO_MAX_MB} MB.`;
-    if (error.code === 'LIMIT_UNEXPECTED_FILE') return 'Solo se aceptan fotos PNG, JPG o WEBP.';
+    if (error.code === 'FORMATO_FOTO') return 'Solo se aceptan fotos PNG, JPG o WEBP.';
     return null;
 }
 
@@ -233,6 +235,8 @@ router.post('/:id/comentarios',
         res.json({ success: true, message: 'Comentario añadido correctamente.' });
 
     } catch (error) {
+        // Si el comentario no se guardó, la foto queda huérfana en el disco
+        if (req.file) fs.promises.unlink(req.file.path).catch(() => {});
         // Manejo de errores de CSRF
         if (error.code === 'EBADCSRFTOKEN') {
             return res.status(403).json({ success: false, error: 'Token CSRF inválido o ausente.' });
