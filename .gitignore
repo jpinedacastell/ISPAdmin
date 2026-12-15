@@ -42,3 +42,6 @@ Thumbs.db
 
 # Logos subidos desde Configuración
 public/img/uploads/
+
+# Fotos adjuntas en los tickets
+public/uploads/
