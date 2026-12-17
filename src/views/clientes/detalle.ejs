@@ -445,6 +445,14 @@
 
                         <!-- Tickets -->
                         <div class="tab-pane fade" id="tickets" role="tabpanel">
+                            <div class="mb-3">
+                                <button type="button" class="btn btn-primary" onclick="abrirNuevoTicket()">
+                                    <i class="fas fa-plus"></i> Nuevo Ticket
+                                </button>
+                            </div>
+                            <% if (tickets.length === 0) { %>
+                                <p class="text-muted mb-0">Este cliente todavía no tiene tickets.</p>
+                            <% } else { %>
                             <div class="table-responsive">
                                 <table class="table table-hover">
                                     <thead>
@@ -462,11 +470,12 @@
                                             <tr>
                                                 <td><%= ticket.id %></td>
                                                 <td><%= ticket.asunto %></td>
-                                                <td><%= new Date(ticket.fecha_creacion).toLocaleDateString() %></td>
+                                                <td><%= new Date(ticket.created_at).toLocaleDateString('es-HN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Tegucigalpa' }) %></td>
                                                 <td>
                                                     <% 
                                                     let ticketClass = '';
                                                     switch(ticket.estado) {
+                                                        case 'pendiente':
                                                         case 'abierto':
                                                             ticketClass = 'info';
                                                             break;
@@ -489,6 +498,7 @@
                                                     <% 
                                                     let prioridadClass = '';
                                                     switch(ticket.prioridad) {
+                                                        case 'urgente':
                                                         case 'alta':
                                                             prioridadClass = 'danger';
                                                             break;
@@ -512,6 +522,7 @@
                                     </tbody>
                                 </table>
                             </div>
+                            <% } %>
                         </div>
 
                         <!-- Notas -->
@@ -545,6 +556,42 @@
 </div>
 
 <!-- Modal de Edición -->
+<!-- Modal Nuevo Ticket -->
+<div class="modal fade" id="nuevoTicketModal" tabindex="-1" aria-labelledby="nuevoTicketTitulo" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="nuevoTicketForm">
+            <div class="modal-header">
+                <h5 class="modal-title" id="nuevoTicketTitulo">Nuevo ticket para <%= [cliente.nombre, cliente.apellido].filter(Boolean).join(' ') %></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="ticketAsunto" class="form-label">Asunto</label>
+                    <input type="text" class="form-control" id="ticketAsunto" name="asunto" maxlength="255" required>
+                </div>
+                <div class="mb-3">
+                    <label for="ticketDescripcion" class="form-label">Descripción del problema</label>
+                    <textarea class="form-control" id="ticketDescripcion" name="descripcion" rows="4" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="ticketPrioridad" class="form-label">Prioridad</label>
+                    <select class="form-select" id="ticketPrioridad" name="prioridad" required>
+                        <option value="baja">Baja</option>
+                        <option value="media" selected>Media</option>
+                        <option value="alta">Alta</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="nuevoTicketGuardar">
+                    <i class="fas fa-save"></i> Crear Ticket
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="modal fade" id="editarClienteModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -714,6 +761,58 @@ function marcarPagada(facturaId) {
 }
 
 // Función para agregar nota
+// Se abre desde JS porque Bootstrap se carga dos veces y el data-bs-toggle lo cerraría al instante
+function abrirNuevoTicket() {
+    document.getElementById('nuevoTicketForm').reset();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('nuevoTicketModal')).show();
+}
+
+// Crear un ticket desde la ficha del cliente
+document.getElementById('nuevoTicketForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const botonGuardar = document.getElementById('nuevoTicketGuardar');
+    botonGuardar.disabled = true;
+
+    try {
+        const response = await fetch('/tickets', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'CSRF-Token': '<%= csrfToken %>'
+            },
+            body: JSON.stringify({
+                cliente_id: <%= cliente.id %>,
+                asunto: form.asunto.value.trim(),
+                descripcion: form.descripcion.value.trim(),
+                prioridad: form.prioridad.value
+            })
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || 'No se pudo crear el ticket');
+        }
+
+        bootstrap.Modal.getInstance(document.getElementById('nuevoTicketModal')).hide();
+        await Swal.fire({ icon: 'success', title: 'Ticket creado', timer: 1500, showConfirmButton: false });
+        window.location.hash = 'tickets';
+        window.location.reload();
+    } catch (error) {
+        Swal.fire('Error', error.message, 'error');
+    } finally {
+        botonGuardar.disabled = false;
+    }
+});
+
+// Al volver a la página con #tickets, abrir esa pestaña
+if (window.location.hash === '#tickets') {
+    const pestanaTickets = document.querySelector('a[href="#tickets"]');
+    if (pestanaTickets) {
+        bootstrap.Tab.getOrCreateInstance(pestanaTickets).show();
+    }
+}
+
 function agregarNota() {
     Swal.fire({
         title: 'Nueva Nota',
