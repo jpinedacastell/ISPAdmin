@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/app.js",
     "dev": "nodemon src/app.js",
-    "test": "node --test tests/unit/",
+    "test": "npm run check:db && node --test tests/unit/",
     "test:coverage": "c8 node --test tests/unit/",
     "test:practica5": "node --test practica-5/tests/",
     "test:practica7": "node --test practica-7/tests/",

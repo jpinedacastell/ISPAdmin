@@ -6,12 +6,30 @@ const { ClienteRepository } = require('./ClienteRepository');
 const { PlanRepository } = require('./PlanRepository');
 const { SaludRepository } = require('./SaludRepository');
 const { RiesgoRepository } = require('./RiesgoRepository');
+const { PagoRepository } = require('./PagoRepository');
+const { MovimientoFinancieroRepository } = require('./MovimientoFinancieroRepository');
+const { ContabilidadRepository } = require('./ContabilidadRepository');
+const { ReporteRepository } = require('./ReporteRepository');
+const { AdminRepository } = require('./AdminRepository');
+const { DashboardRepository } = require('./DashboardRepository');
+const { FacturaRepository } = require('./FacturaRepository');
+const { TicketRepository } = require('./TicketRepository');
+const { ServicioCatalogoRepository } = require('./ServicioCatalogoRepository');
 
 const crearRepositorios = (conexion) => ({
     clientes: new ClienteRepository(conexion),
     planes: new PlanRepository(conexion),
     salud: new SaludRepository(conexion),
-    riesgo: new RiesgoRepository(conexion)
+    riesgo: new RiesgoRepository(conexion),
+    pagos: new PagoRepository(conexion),
+    movimientos: new MovimientoFinancieroRepository(conexion),
+    contabilidad: new ContabilidadRepository(conexion),
+    reportes: new ReporteRepository(conexion),
+    admins: new AdminRepository(conexion),
+    dashboard: new DashboardRepository(conexion),
+    facturas: new FacturaRepository(conexion),
+    tickets: new TicketRepository(conexion),
+    servicios: new ServicioCatalogoRepository(conexion)
 });
 
 /**
