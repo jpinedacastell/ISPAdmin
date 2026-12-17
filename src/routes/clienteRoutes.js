@@ -62,6 +62,28 @@ router.get('/:id/edit', verifyToken, async (req, res) => {
     }
 });
 
+// GET /clientes/:id/estado-cuenta - Facturas, abonos y saldo del cliente para imprimir o enviar
+router.get('/:id/estado-cuenta', verifyToken, async (req, res) => {
+    try {
+        const estadoCuenta = await clienteService.estadoDeCuenta(req.params.id);
+        if (!estadoCuenta) {
+            req.flash('error_msg', 'Cliente no encontrado');
+            return res.redirect('/clientes');
+        }
+
+        res.render('clientes/estado-cuenta', {
+            title: 'Estado de cuenta',
+            currentPage: 'clientes',
+            ...estadoCuenta,
+            user: req.session.user
+        });
+    } catch (error) {
+        console.error('Error al generar el estado de cuenta:', error);
+        req.flash('error_msg', 'No se pudo generar el estado de cuenta.');
+        res.redirect(`/clientes/${req.params.id}`);
+    }
+});
+
 // GET /clientes/:id - Muestra la página de detalles de un cliente específico
 router.get('/:id', verifyToken, async (req, res) => {
     try {
