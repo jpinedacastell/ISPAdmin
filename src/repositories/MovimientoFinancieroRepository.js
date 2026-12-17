@@ -39,6 +39,20 @@ class MovimientoFinancieroRepository {
         `, [facturaId]);
         return pagos;
     }
+
+    /** Pagos de todas las facturas de un cliente, con el número de factura */
+    async pagosDeCliente(clienteId) {
+        const [pagos] = await this.conexion.query(`
+            SELECT m.id, m.factura_id, m.monto, m.fecha, f.numero_factura
+            FROM movimientos_financieros m
+            LEFT JOIN facturas f ON f.id = m.factura_id
+            WHERE m.cliente_id = ?
+              AND m.tipo = 'ingreso'
+              AND m.factura_id IS NOT NULL
+            ORDER BY m.fecha ASC, m.id ASC
+        `, [clienteId]);
+        return pagos;
+    }
 }
 
 module.exports = { MovimientoFinancieroRepository };

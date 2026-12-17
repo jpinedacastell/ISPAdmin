@@ -1,6 +1,7 @@
 // @ts-check
 
 const { EliminarClienteService } = require('./EliminarClienteService');
+const { armarEstadoCuenta } = require('../../domain/clientes/estadoCuenta');
 
 const RESULTADO_ESTADO = Object.freeze({
     CAMBIADO: 'CAMBIADO',
@@ -19,9 +20,11 @@ class ClienteService {
      * @param {{ listarActivos: () => Promise<any[]> }} deps.planRepository
      * @param {<T>(trabajo: (repos: { clientes: ClienteRepository }) => Promise<T>) => Promise<T>} deps.enTransaccion
      * @param {() => Promise<void>} deps.asegurarEsquemaFacturas
+     * @param {{ pagosDeCliente: (clienteId: string | number) => Promise<any[]> }} [deps.movimientoRepository]
      */
-    constructor({ clienteRepository, planRepository, enTransaccion, asegurarEsquemaFacturas }) {
+    constructor({ clienteRepository, planRepository, enTransaccion, asegurarEsquemaFacturas, movimientoRepository }) {
         this.clientes = clienteRepository;
+        this.movimientos = movimientoRepository;
         this.planes = planRepository;
         this.enTransaccion = enTransaccion;
         this.asegurarEsquemaFacturas = asegurarEsquemaFacturas;
@@ -38,6 +41,25 @@ class ClienteService {
     /** @param {string | number} id */
     obtenerParaEdicion(id) {
         return this.clientes.obtenerConPlanVigente(id);
+    }
+
+    /**
+     * Estado de cuenta: facturas, abonos y totales del cliente, o null si no existe
+     * @param {string | number} id
+     */
+    async estadoDeCuenta(id) {
+        const cliente = await this.clientes.obtenerConPlanActivo(id);
+        if (!cliente) return null;
+
+        await this.asegurarEsquemaFacturas();
+
+        const [facturas, pagos, estadoPago] = await Promise.all([
+            this.clientes.facturasDeCliente(id),
+            this.movimientos.pagosDeCliente(id),
+            this.clientes.estadoDePago(id)
+        ]);
+
+        return { cliente, ...armarEstadoCuenta({ facturas, pagos, saldoFavor: estadoPago?.saldo_favor }) };
     }
 
     /**

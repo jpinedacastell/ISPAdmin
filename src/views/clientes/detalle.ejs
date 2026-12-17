@@ -141,7 +141,12 @@
 
                     <!-- Estado de pago -->
                     <div>
-                        <h6 class="seccion-cliente">Estado de pago</h6>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="seccion-cliente mb-0">Estado de pago</h6>
+                            <a href="/clientes/<%= cliente.id %>/estado-cuenta" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-file-invoice-dollar me-1"></i>Estado de cuenta
+                            </a>
+                        </div>
                         <div>
                             <% 
                             let badgeClass = '';
