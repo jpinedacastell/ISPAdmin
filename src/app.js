@@ -28,6 +28,7 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 const clienteRoutes = require('./routes/clienteRoutes');
 const planRoutes = require('./routes/planRoutes');
 const facturacionRoutes = require('./routes/facturacionRoutes');
+const { iniciarRevisionFacturasVencidas } = require('./jobs/facturasVencidas');
 const pagosRoutes = require('./routes/pagosRoutes');
 const reportesRoutes = require('./routes/reportesRoutes');
 const ticketsRoutes = require('./routes/ticketsRoutes');
@@ -174,6 +175,7 @@ const PORT = process.env.PORT || 3000;
 // Iniciar servidor
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en el puerto ${PORT}`);
+  iniciarRevisionFacturasVencidas();
 });
 
 // Manejador de error 404
