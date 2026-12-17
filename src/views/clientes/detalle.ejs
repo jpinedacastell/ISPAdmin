@@ -26,66 +26,122 @@
     <div class="row">
         <!-- Información del Cliente -->
         <div class="col-xl-4 col-lg-5">
-            <div class="card mb-4">
+            <%
+            const nombreCompleto = [cliente.nombre, cliente.apellido].filter(Boolean).join(' ');
+            const iniciales = nombreCompleto.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
+            const telefonos = String(cliente.telefono || '').split(/\s+-\s+|[\/,;]/).map(t => t.trim()).filter(Boolean);
+            const numeroWhatsApp = (tel) => {
+                const digitos = tel.replace(/\D/g, '');
+                return digitos.length === 8 ? '504' + digitos : digitos;
+            };
+            const precioPlan = Number(cliente.precio || 0).toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            let antiguedad = '';
+            if (cliente.fecha_inicio) {
+                const inicio = new Date(cliente.fecha_inicio);
+                const hoy = new Date();
+                const meses = (hoy.getUTCFullYear() - inicio.getUTCFullYear()) * 12 + (hoy.getUTCMonth() - inicio.getUTCMonth());
+                if (meses >= 12) {
+                    const anios = Math.floor(meses / 12);
+                    antiguedad = anios + (anios === 1 ? ' año' : ' años');
+                } else if (meses >= 1) {
+                    antiguedad = meses + (meses === 1 ? ' mes' : ' meses');
+                } else {
+                    antiguedad = 'menos de un mes';
+                }
+            }
+            %>
+            <div class="card mb-4 tarjeta-cliente">
                 <div class="card-header">
-                    <h6 class="m-0 font-weight-bold text-primary">
-                        <i class="fas fa-user mr-1"></i>
+                    <h6 class="m-0 fw-bold text-primary">
+                        <i class="fas fa-user me-1"></i>
                         Información del Cliente
                     </h6>
                 </div>
                 <div class="card-body">
-                    <div class="mb-3">
-                        <label class="small text-muted">Email</label>
-                        <div><%= cliente.email %></div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="small text-muted">Teléfono</label>
-                        <div><%= cliente.telefono %></div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="small text-muted">Dirección</label>
-                        <div><%= cliente.direccion %></div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="small text-muted">Plan Actual</label>
-                        <div>
-                            <% if (cliente.plan_nombre) { %>
-                                <%= cliente.plan_nombre %> 
-                                <br>
-                                <small class="text-muted">
-                                    ↓<%= cliente.velocidad_descarga %>Mbps ↑<%= cliente.velocidad_subida %>Mbps
-                                    <br>
-                                    $<%= cliente.precio %> mensuales
-                                </small>
-                            <% } else { %>
-                                Sin plan activo
+                    <!-- Perfil -->
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="avatar-cliente rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center flex-shrink-0 me-3">
+                            <%= iniciales || '?' %>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="fs-5 fw-semibold text-truncate"><%= nombreCompleto %></div>
+                            <% if (cliente.dni) { %>
+                                <div class="small text-muted"><i class="fas fa-id-card me-1"></i><%= cliente.dni %></div>
                             <% } %>
+                            <div class="mt-1">
+                                <% if (cliente.activo !== undefined && cliente.activo !== null) { %>
+                                    <span class="badge <%= cliente.activo ? 'bg-success' : 'bg-danger' %>">
+                                        <%= cliente.activo ? 'Servicio activo' : 'Servicio inactivo' %>
+                                    </span>
+                                <% } else { %>
+                                    <span class="badge bg-secondary">Sin plan</span>
+                                <% } %>
+                            </div>
                         </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="small text-muted">Estado de Plan</label>
-                        <div>
-                            <% if (cliente.activo !== undefined && cliente.activo !== null) { %>
-                                <span class="badge <%= cliente.activo ? 'bg-success' : 'bg-danger' %>">
-                                    <%= cliente.activo ? 'Activo' : 'Inactivo' %>
-                                </span>
+
+                    <!-- Contacto -->
+                    <h6 class="seccion-cliente">Contacto</h6>
+                    <ul class="list-unstyled mb-4">
+                        <% if (telefonos.length) { %>
+                            <% telefonos.forEach(tel => { %>
+                                <li class="d-flex align-items-center justify-content-between mb-2">
+                                    <span><i class="fas fa-phone-alt text-muted me-2"></i><%= tel %></span>
+                                    <span class="d-flex gap-1">
+                                        <a href="tel:<%= tel.replace(/[^\d+]/g, '') %>" class="btn btn-sm btn-outline-secondary" title="Llamar"><i class="fas fa-phone"></i></a>
+                                        <a href="https://wa.me/<%= numeroWhatsApp(tel) %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success" title="Abrir WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                                    </span>
+                                </li>
+                            <% }) %>
+                        <% } else { %>
+                            <li class="mb-2 text-muted"><i class="fas fa-phone-alt me-2"></i>Sin teléfono</li>
+                        <% } %>
+                        <li class="mb-2 text-break">
+                            <i class="fas fa-envelope text-muted me-2"></i>
+                            <% if (cliente.email) { %>
+                                <a href="mailto:<%= cliente.email %>" class="text-decoration-none"><%= cliente.email %></a>
                             <% } else { %>
-                                <span class="badge bg-secondary">Sin plan</span>
+                                <span class="text-muted">Sin correo</span>
                             <% } %>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="small text-muted">Cliente desde</label>
-                        <div>
+                        </li>
+                        <li class="d-flex">
+                            <i class="fas fa-map-marker-alt text-muted me-2 mt-1"></i>
+                            <span><%= cliente.direccion || 'Sin dirección' %></span>
+                        </li>
+                    </ul>
+
+                    <!-- Plan -->
+                    <h6 class="seccion-cliente">Plan</h6>
+                    <% if (cliente.plan_nombre) { %>
+                        <div class="border rounded-3 p-3 mb-4">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="fw-semibold"><i class="fas fa-wifi text-primary me-1"></i><%= cliente.plan_nombre %></div>
+                                    <div class="small text-muted mt-1">
+                                        <i class="fas fa-arrow-down me-1"></i><%= cliente.velocidad_descarga %> Mbps
+                                        <i class="fas fa-arrow-up ms-2 me-1"></i><%= cliente.velocidad_subida %> Mbps
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold">L <%= precioPlan %></div>
+                                    <div class="small text-muted">al mes</div>
+                                </div>
+                            </div>
                             <% if (cliente.fecha_inicio) { %>
-                                <%= new Date(cliente.fecha_inicio).toLocaleDateString() %>
-                            <% } else { %>
-                                No disponible
+                                <div class="small text-muted border-top mt-2 pt-2">
+                                    <i class="far fa-calendar-check me-1"></i>
+                                    Cliente desde <%= new Date(cliente.fecha_inicio).toLocaleDateString('es-HN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) %>
+                                    <% if (antiguedad) { %>(<%= antiguedad %>)<% } %>
+                                </div>
                             <% } %>
                         </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="small text-muted">Estado de Pago</label>
+                    <% } else { %>
+                        <div class="text-muted mb-4">Sin plan activo</div>
+                    <% } %>
+
+                    <!-- Estado de pago -->
+                    <div>
+                        <h6 class="seccion-cliente">Estado de pago</h6>
                         <div>
                             <% 
                             let badgeClass = '';
@@ -551,6 +607,25 @@
         </div>
     </div>
 </div>
+
+<style>
+    .tarjeta-cliente .avatar-cliente {
+        width: 56px;
+        height: 56px;
+        font-size: 1.25rem;
+    }
+    .tarjeta-cliente .min-w-0 {
+        min-width: 0;
+    }
+    .tarjeta-cliente .seccion-cliente {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6c757d;
+        margin-bottom: 0.75rem;
+    }
+</style>
 
 <%- include('../partials/footer') %>
 
