@@ -110,19 +110,67 @@
                                     break;
                             }
                             %>
-                            <span class="badge <%= badgeClass %>"><%= estadoTexto %></span>
-                            <% if (estadoPago.total_facturas > 0) { %>
-                                <div class="mt-2 small text-muted">
-                                    <div>Total facturas: <%= estadoPago.total_facturas %></div>
-                                    <div>Pagadas: <%= estadoPago.facturas_pagadas %></div>
-                                    <% if (estadoPago.facturas_pendientes > 0) { %>
-                                        <div>Pendientes: <%= estadoPago.facturas_pendientes %></div>
-                                    <% } %>
-                                    <% if (estadoPago.facturas_vencidas > 0) { %>
-                                        <div>Vencidas: <%= estadoPago.facturas_vencidas %></div>
+                            <%
+                            const totalFacturas = Number(estadoPago.total_facturas || 0);
+                            const pagadas = Number(estadoPago.facturas_pagadas || 0);
+                            const pendientes = Number(estadoPago.facturas_pendientes || 0);
+                            const vencidas = Number(estadoPago.facturas_vencidas || 0);
+                            const parciales = Number(estadoPago.facturas_parciales || 0);
+                            const saldoPendiente = Number(estadoPago.saldo_pendiente || 0);
+                            const saldoFavor = Number(estadoPago.saldo_favor || 0);
+                            const porcentajePagadas = totalFacturas > 0 ? Math.round((pagadas / totalFacturas) * 100) : 0;
+                            const lempiras = (valor) => 'L ' + valor.toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            const fechaCorta = (fecha) => fecha ? fecha.split('-').reverse().join('/') : '';
+                            const hoyTegucigalpa = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Tegucigalpa' });
+                            const vencimientoAntiguo = estadoPago.vencimiento_mas_antiguo;
+                            %>
+                            <div class="estado-pago-box border rounded-3 p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge <%= badgeClass %>"><%= estadoTexto %></span>
+                                    <% if (totalFacturas > 0) { %>
+                                        <small class="text-muted"><%= totalFacturas %> facturas</small>
                                     <% } %>
                                 </div>
-                            <% } %>
+
+                                <% if (totalFacturas > 0) { %>
+                                    <div class="small text-muted">Saldo pendiente</div>
+                                    <div class="fs-3 fw-bold <%= saldoPendiente > 0 ? 'text-danger' : 'text-success' %>">
+                                        <%= lempiras(saldoPendiente) %>
+                                    </div>
+                                    <% if (saldoPendiente > 0 && vencimientoAntiguo) { %>
+                                        <div class="small text-muted mb-2">
+                                            <i class="far fa-calendar-alt me-1"></i>
+                                            Factura más antigua <%= vencimientoAntiguo < hoyTegucigalpa ? 'venció' : 'vence' %> el <%= fechaCorta(vencimientoAntiguo) %>
+                                        </div>
+                                    <% } %>
+                                    <% if (saldoFavor > 0) { %>
+                                        <div class="small text-info-emphasis mb-2">
+                                            <i class="fas fa-piggy-bank me-1"></i>Saldo a favor: <%= lempiras(saldoFavor) %>
+                                        </div>
+                                    <% } %>
+
+                                    <div class="d-flex justify-content-between small mt-3 mb-1">
+                                        <span>Facturas pagadas</span>
+                                        <span class="fw-semibold"><%= pagadas %> de <%= totalFacturas %></span>
+                                    </div>
+                                    <div class="progress mb-3" style="height: 8px;" role="progressbar" aria-label="Facturas pagadas" aria-valuenow="<%= porcentajePagadas %>" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar bg-success" style="width: <%= porcentajePagadas %>%"></div>
+                                    </div>
+
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <span class="badge rounded-pill text-bg-light border"><i class="fas fa-check-circle text-success me-1"></i>Pagadas <%= pagadas %></span>
+                                        <% if (pendientes > 0) { %>
+                                            <span class="badge rounded-pill text-bg-light border"><i class="fas fa-clock text-warning me-1"></i>Pendientes <%= pendientes %></span>
+                                        <% } %>
+                                        <% if (parciales > 0) { %>
+                                            <span class="badge rounded-pill text-bg-light border"><i class="fas fa-coins text-info me-1"></i>Pago parcial <%= parciales %></span>
+                                        <% } %>
+                                        <% if (vencidas > 0) { %>
+                                            <span class="badge rounded-pill text-bg-light border"><i class="fas fa-exclamation-triangle text-danger me-1"></i>Vencidas <%= vencidas %></span>
+                                        <% } %>
+                                    </div>
+                                <% } %>
+                            </div>
                         </div>
                     </div>
                 </div>
