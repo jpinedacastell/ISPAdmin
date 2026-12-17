@@ -574,6 +574,8 @@ class FacturacionService {
                 factura.descuentos = [];
             }
 
+            factura.pagos = await this.obtenerPagosFactura(id, connection);
+
             return factura;
         } catch (error) {
             console.error('Error al obtener factura:', error);
@@ -583,6 +585,19 @@ class FacturacionService {
                 connection.release();
             }
         }
+    }
+
+    // Cada pago o abono queda guardado en movimientos_financieros con su fecha
+    async obtenerPagosFactura(facturaId, connection = db) {
+        const [pagos] = await connection.query(`
+            SELECT id, monto, fecha, usuario_nombre
+            FROM movimientos_financieros
+            WHERE factura_id = ?
+              AND tipo = 'ingreso'
+            ORDER BY fecha ASC, id ASC
+        `, [facturaId]);
+
+        return pagos.map(pago => ({ ...pago, monto: this.toMoney(pago.monto) }));
     }
 
     async registrarPagoFactura(idFactura, usuario, pago = {}) {
