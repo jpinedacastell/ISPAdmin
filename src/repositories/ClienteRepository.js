@@ -216,7 +216,7 @@ class ClienteRepository {
         return this.#consultarSiExisteTabla(`
             SELECT * FROM notas_cliente 
             WHERE cliente_id = ? 
-            ORDER BY created_at DESC
+            ORDER BY fecha_creacion DESC, id DESC
         `, [id]);
     }
 
