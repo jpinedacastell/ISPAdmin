@@ -52,6 +52,31 @@ class FacturacionService {
         return this.toMoney(Math.max(totalFactura - montoPagado - creditoAplicado, 0));
     }
 
+    // Fecha de hoy en Honduras (YYYY-MM-DD); el servidor está en UTC
+    hoyEnHonduras(fecha = new Date()) {
+        return fecha.toLocaleDateString('en-CA', { timeZone: 'America/Tegucigalpa' });
+    }
+
+    // Una factura sin pagar pasa a vencida el día después de su vencimiento.
+    // Si una prórroga movió la fecha hacia adelante, vuelve a pendiente.
+    async actualizarFacturasVencidas(connection = db, hoy = this.hoyEnHonduras()) {
+        const [vencidas] = await connection.query(`
+            UPDATE facturas
+            SET estado = 'vencida'
+            WHERE estado = 'pendiente'
+              AND fecha_vencimiento < ?
+        `, [hoy]);
+
+        const [reabiertas] = await connection.query(`
+            UPDATE facturas
+            SET estado = 'pendiente'
+            WHERE estado = 'vencida'
+              AND fecha_vencimiento >= ?
+        `, [hoy]);
+
+        return { vencidas: vencidas.affectedRows, reabiertas: reabiertas.affectedRows };
+    }
+
     async obtenerSaldoFavorCliente(clienteId, connection = db) {
         await this.ensureAbonosSchema(connection);
 
