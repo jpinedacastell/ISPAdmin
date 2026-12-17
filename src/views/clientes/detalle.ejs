@@ -761,7 +761,7 @@ function marcarPagada(facturaId) {
 }
 
 // Función para agregar nota
-// Se abre desde JS porque Bootstrap se carga dos veces y el data-bs-toggle lo cerraría al instante
+// Abre el formulario limpio cada vez
 function abrirNuevoTicket() {
     document.getElementById('nuevoTicketForm').reset();
     bootstrap.Modal.getOrCreateInstance(document.getElementById('nuevoTicketModal')).show();
