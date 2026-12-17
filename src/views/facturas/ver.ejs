@@ -656,6 +656,7 @@ const pagoRecibido = Number(factura.pago_recibido || 0);
 const creditoAplicado = Number(factura.credito_aplicado || 0);
 const abonoSiguiente = Number(factura.abono_siguiente || 0);
 const saldoPendiente = Math.max(totalFactura - montoPagado - creditoAplicado, 0);
+const pagos = Array.isArray(factura.pagos) ? factura.pagos : [];
 %>
 
 <div class="container-fluid px-4 py-3">
@@ -861,6 +862,53 @@ const saldoPendiente = Math.max(totalFactura - montoPagado - creditoAplicado, 0)
                 </div>
             </div>
 
+            <% if (pagos.length > 0) { %>
+            <!-- Historial de pagos y abonos -->
+            <div class="invoice-details mb-4">
+                <h5 class="section-title"><i class="fas fa-history me-2"></i>Historial de pagos</h5>
+                <div class="table-responsive">
+                    <table class="table invoice-items">
+                        <thead>
+                            <tr>
+                                <th class="bg-light-primary">Fecha</th>
+                                <th class="bg-light-primary">Tipo</th>
+                                <th class="bg-light-primary text-end" width="140">Monto</th>
+                                <th class="bg-light-primary text-end" width="140">Saldo después</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% let saldoHistorial = Math.max(totalFactura - creditoAplicado, 0); %>
+                            <% pagos.forEach(pago => {
+                                const saldoAntesPago = saldoHistorial;
+                                saldoHistorial = Math.max(saldoHistorial - Number(pago.monto), 0);
+                                const completaPago = saldoAntesPago > 0 && saldoHistorial <= 0;
+                            %>
+                            <tr>
+                                <td><%= new Date(pago.fecha).toLocaleString('es-HN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Tegucigalpa' }) %></td>
+                                <td>
+                                    <% if (completaPago && pago === pagos[0]) { %>
+                                        <span class="badge bg-success">Pago completo</span>
+                                    <% } else if (completaPago) { %>
+                                        <span class="badge bg-success">Abono final</span>
+                                    <% } else { %>
+                                        <span class="badge bg-warning text-dark">Abono</span>
+                                    <% } %>
+                                </td>
+                                <td class="text-end">L <%= Number(pago.monto).toFixed(2) %></td>
+                                <td class="text-end">L <%= saldoHistorial.toFixed(2) %></td>
+                            </tr>
+                            <% }) %>
+                            <tr>
+                                <td colspan="2"><strong>Total pagado</strong></td>
+                                <td class="text-end"><strong>L <%= pagos.reduce((suma, pago) => suma + Number(pago.monto), 0).toFixed(2) %></strong></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <% } %>
+
             <!-- Action Buttons
             <div class="action-buttons">
                 
@@ -1025,7 +1073,7 @@ const saldoPendiente = Math.max(totalFactura - montoPagado - creditoAplicado, 0)
                         <p class="small text-muted mb-0">No requiere firma ni sello</p>
                     </div>
                     <div class="col-md-6 text-md-end">
-                        <p class="small text-muted mb-0">Generado el: <%= new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %></p>
+                        <p class="small text-muted mb-0">Generado el: <%= new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Tegucigalpa' }) %></p>
                     </div>
                 </div>
             </div>
