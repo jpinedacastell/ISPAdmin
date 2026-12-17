@@ -241,7 +241,12 @@ router.delete('/:id', verifyToken, async (req, res) => {
 // API para agregar nota
 router.post('/:id/notas', verifyToken, async (req, res) => {
     try {
-        const notaId = await clienteService.agregarNota(req.params.id, req.body.nota);
+        const nota = String(req.body.nota || '').trim();
+        if (!nota) {
+            return res.status(400).json({ error: 'La nota no puede estar vacía' });
+        }
+
+        const notaId = await clienteService.agregarNota(req.params.id, nota);
 
         res.json({
             success: true,
