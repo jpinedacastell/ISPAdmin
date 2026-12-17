@@ -1073,7 +1073,7 @@ const pagos = Array.isArray(factura.pagos) ? factura.pagos : [];
                         <p class="small text-muted mb-0">No requiere firma ni sello</p>
                     </div>
                     <div class="col-md-6 text-md-end">
-                        <p class="small text-muted mb-0">Generado el: <%= new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %></p>
+                        <p class="small text-muted mb-0">Generado el: <%= new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Tegucigalpa' }) %></p>
                     </div>
                 </div>
             </div>
