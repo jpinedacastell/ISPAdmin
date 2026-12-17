@@ -657,6 +657,7 @@ const creditoAplicado = Number(factura.credito_aplicado || 0);
 const abonoSiguiente = Number(factura.abono_siguiente || 0);
 const saldoPendiente = Math.max(totalFactura - montoPagado - creditoAplicado, 0);
 const pagos = Array.isArray(factura.pagos) ? factura.pagos : [];
+const pagoParcial = factura.estado !== 'pagada' && (montoPagado + creditoAplicado) > 0;
 %>
 
 <div class="container-fluid px-4 py-3">
@@ -707,9 +708,13 @@ const pagos = Array.isArray(factura.pagos) ? factura.pagos : [];
     <div class="col-md-6 text-md-end">
         <p class="mb-1"><small class="text-muted">Fecha de emisión: <%= new Date(factura.fecha_emision).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' }) %></small></p>
         <p class="mb-0">
+            <% if (pagoParcial) { %>
+            <span class="badge bg-info">PAGO PARCIAL</span>
+            <% } else { %>
             <span class="badge <%= factura.estado === 'pagada' ? 'bg-success' : (factura.estado === 'vencida' ? 'bg-danger' : 'bg-warning') %>">
                 <%= factura.estado.toUpperCase() %>
             </span>
+            <% } %>
         </p>
     </div>
 </div>
@@ -1033,7 +1038,7 @@ const pagos = Array.isArray(factura.pagos) ? factura.pagos : [];
                             <% } else { %>
                                 <tr class="pending-row">
                                     <td colspan="2" class="text-center text-warning">
-                                        <i class="fas fa-exclamation-circle me-2"></i> PENDIENTE
+                                        <i class="fas fa-exclamation-circle me-2"></i> <%= pagoParcial ? 'PAGO PARCIAL' : 'PENDIENTE' %>
                                     </td>
                                 </tr>
                             <% } %>

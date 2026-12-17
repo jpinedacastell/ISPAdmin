@@ -312,7 +312,7 @@
                                                     }
                                                     %>
                                                     <% if (factura.estado !== 'pagada' && (Number(factura.monto_pagado || 0) + Number(factura.credito_aplicado || 0)) > 0) { %>
-                                                        <span class="badge bg-info">abonada</span>
+                                                        <span class="badge bg-info">Pago parcial</span>
                                                     <% } else { %>
                                                         <span class="badge bg-<%= estadoClass %>"><%= factura.estado %></span>
                                                     <% } %>
