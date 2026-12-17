@@ -36,7 +36,8 @@ function armarEstadoCuenta({ facturas, pagos, saldoFavor = 0 }) {
         .map((pago) => ({
             fecha: pago.fecha,
             factura: pago.numero_factura || `#${pago.factura_id}`,
-            monto: aDinero(pago.monto)
+            monto: aDinero(pago.monto),
+            comprobante: pago.comprobante_archivo || null
         }))
         .sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
 

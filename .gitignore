@@ -45,3 +45,6 @@ public/img/uploads/
 
 # Fotos adjuntas en los tickets
 public/uploads/
+
+# Comprobantes de transferencia de los pagos
+uploads/

@@ -134,6 +134,7 @@ const hoy = new Date().toLocaleDateString('es-HN', { day: '2-digit', month: 'lon
                         <tr>
                             <th>Fecha</th>
                             <th>Factura</th>
+                            <th>Comprobante</th>
                             <th class="text-end">Monto</th>
                         </tr>
                     </thead>
@@ -142,6 +143,13 @@ const hoy = new Date().toLocaleDateString('es-HN', { day: '2-digit', month: 'lon
                             <tr>
                                 <td><%= fechaHora(abono.fecha) %></td>
                                 <td><%= abono.factura %></td>
+                                <td>
+                                    <% if (abono.comprobante) { %>
+                                        <a href="/facturacion/comprobantes/<%= abono.comprobante %>" target="_blank" rel="noopener" class="text-decoration-none"><i class="fas fa-paperclip"></i> Ver</a>
+                                    <% } else { %>
+                                        <span class="text-muted">—</span>
+                                    <% } %>
+                                </td>
                                 <td class="text-end"><%= lempiras(abono.monto) %></td>
                             </tr>
                         <% }) %>
