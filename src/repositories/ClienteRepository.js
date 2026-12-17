@@ -182,7 +182,22 @@ class ClienteRepository {
                 COUNT(*) as total_facturas,
                 SUM(CASE WHEN estado = 'pagada' THEN 1 ELSE 0 END) as facturas_pagadas,
                 SUM(CASE WHEN estado = 'pendiente' THEN 1 ELSE 0 END) as facturas_pendientes,
-                SUM(CASE WHEN estado = 'vencida' THEN 1 ELSE 0 END) as facturas_vencidas
+                SUM(CASE WHEN estado = 'vencida' THEN 1 ELSE 0 END) as facturas_vencidas,
+                SUM(CASE
+                    WHEN estado <> 'pagada' AND COALESCE(monto_pagado, 0) + COALESCE(credito_aplicado, 0) > 0 THEN 1
+                    ELSE 0
+                END) as facturas_parciales,
+                COALESCE(SUM(CASE
+                    WHEN estado <> 'pagada' THEN GREATEST(
+                        (monto - COALESCE(descuento_monto, 0)) -
+                        COALESCE(monto_pagado, 0) -
+                        COALESCE(credito_aplicado, 0),
+                        0
+                    )
+                    ELSE 0
+                END), 0) as saldo_pendiente,
+                GREATEST(COALESCE(SUM(abono_siguiente), 0) - COALESCE(SUM(credito_aplicado), 0), 0) as saldo_favor,
+                DATE_FORMAT(MIN(CASE WHEN estado <> 'pagada' THEN fecha_vencimiento END), '%Y-%m-%d') as vencimiento_mas_antiguo
             FROM facturas 
             WHERE cliente_id = ?
         `, [id]);
