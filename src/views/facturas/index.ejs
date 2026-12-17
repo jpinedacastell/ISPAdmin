@@ -117,6 +117,7 @@
                         <option value="tarjeta">Tarjeta</option>
                     </select>
                 </div>
+                <div id="contenedorComprobantePago"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
@@ -515,6 +516,8 @@ function initializePage() {
         $('#saldoFacturaLabel').text(`L ${saldo.toFixed(2)}`);
         $('#montoRecibido').val(saldo.toFixed(2));
         $('#metodoPago').val('');
+        $('#contenedorComprobantePago').html(PagoFactura.htmlCampoComprobante());
+        PagoFactura.activarCampoComprobante(document.getElementById('metodoPago'));
         $('#pagoModal').modal('show');
     });
 
@@ -542,20 +545,19 @@ function initializePage() {
             return;
         }
 
-        try {
-            const response = await fetch(`/facturacion/${facturaId}/pago`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'CSRF-Token': '<%= csrfToken %>'
-                },
-                body: JSON.stringify({
-                    metodo_pago: metodoPago,
-                    monto_recibido: montoRecibido
-                })
-            });
+        const comprobante = PagoFactura.comprobanteSeleccionado();
+        const errorComprobante = PagoFactura.validarComprobante(comprobante);
+        if (errorComprobante) {
+            Swal.fire({ icon: 'warning', title: 'Atención', text: errorComprobante });
+            return;
+        }
 
-            const result = await response.json();
+        try {
+            const result = await PagoFactura.enviarPagoFactura(facturaId, {
+                metodo_pago: metodoPago,
+                monto_recibido: montoRecibido,
+                comprobante
+            }, '<%= csrfToken %>');
 
             if (result.success) {
                 const abono = Number(result.data?.abono_generado || 0);
@@ -597,3 +599,4 @@ $(document).ready(function() {
 </script>
 
 <%- include('../partials/footer') %>
+<script src="/js/pagoFactura.js"></script>

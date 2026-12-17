@@ -46,7 +46,7 @@ function crearBase(facturas) {
                 movimientos.push({ monto: valores[1], descripcion: valores[2], facturaId: valores[4], fecha: new Date(), id: movimientos.length + 1 });
                 return [{ insertId: movimientos.length }];
             }
-            if (q.startsWith('SELECT id, monto, fecha, usuario_nombre FROM movimientos_financieros')) {
+            if (/^SELECT id, monto, fecha, usuario_nombre(, comprobante_archivo)? FROM movimientos_financieros/.test(q)) {
                 return [movimientos.filter((m) => Number(m.facturaId) === Number(valores[0])).map((m) => ({ id: m.id, monto: String(m.monto), fecha: m.fecha, usuario_nombre: 'Admin' }))];
             }
             if (q.startsWith('UPDATE facturas SET fecha_vencimiento = ?, prorroga = ?')) {

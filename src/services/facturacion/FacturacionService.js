@@ -379,6 +379,11 @@ class FacturacionService {
         return pagos.map((pago) => ({ ...pago, monto: this.toMoney(pago.monto) }));
     }
 
+    /** @returns {Promise<boolean>} si el archivo pertenece a un pago registrado */
+    async existeComprobante(archivo) {
+        return Boolean(await this.movimientos.pagoConComprobante(archivo));
+    }
+
     async registrarPagoFactura(idFactura, usuario, pago = {}) {
         try {
             await this.ensureAbonosSchema();
@@ -420,7 +425,8 @@ class FacturacionService {
                     clienteId: factura.cliente_id,
                     facturaId: idFactura,
                     usuarioId: usuario.id,
-                    usuarioNombre: usuario.nombre
+                    usuarioNombre: usuario.nombre,
+                    comprobanteArchivo: pago.comprobante_archivo || null
                 });
 
                 const facturasAbonadas = abonoGenerado > 0

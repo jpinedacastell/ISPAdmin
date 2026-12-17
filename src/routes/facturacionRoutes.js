@@ -3,6 +3,64 @@ const router = express.Router();
 const facturacionService = require('../services/facturacionService');
 const facturaController = require('../controllers/facturaController');
 const { verifyToken } = require('../middleware/auth');
+const { usarBaseSegunSesion } = require('../middleware/modoDemo');
+const { enModoDemo } = require('../config/contextoDemo');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const multer = require('multer');
+
+// Comprobantes de transferencia: fuera de public/ porque traen datos bancarios.
+// Solo se ven con sesión, por la ruta /facturacion/comprobantes/:archivo
+const CARPETA_COMPROBANTES = path.join(__dirname, '../../uploads/comprobantes');
+fs.mkdirSync(CARPETA_COMPROBANTES, { recursive: true });
+
+const FORMATOS_COMPROBANTE = Object.freeze({
+    'image/png': '.png',
+    'image/jpeg': '.jpg',
+    'image/webp': '.webp',
+    'application/pdf': '.pdf'
+});
+const COMPROBANTE_TAMANO_MAX_MB = 5;
+const NOMBRE_COMPROBANTE = /^factura-\d+-[a-f0-9]{16}\.(png|jpg|webp|pdf)$/;
+
+const subirComprobante = multer({
+    storage: multer.diskStorage({
+        destination: CARPETA_COMPROBANTES,
+        filename: (req, file, cb) => cb(null, `factura-${Number(req.params.id)}-${crypto.randomBytes(8).toString('hex')}${FORMATOS_COMPROBANTE[file.mimetype]}`)
+    }),
+    limits: { fileSize: COMPROBANTE_TAMANO_MAX_MB * 1024 * 1024, files: 1 },
+    fileFilter: (req, file, cb) => {
+        if (FORMATOS_COMPROBANTE[file.mimetype]) return cb(null, true);
+        const error = new Error('Formato de comprobante no permitido');
+        error.code = 'FORMATO_COMPROBANTE';
+        return cb(error);
+    }
+});
+
+function mensajeErrorComprobante(error) {
+    if (error.code === 'LIMIT_FILE_SIZE') return `El comprobante no puede pesar más de ${COMPROBANTE_TAMANO_MAX_MB} MB.`;
+    if (error.code === 'FORMATO_COMPROBANTE') return 'El comprobante debe ser una foto (PNG, JPG o WEBP) o un PDF.';
+    return null;
+}
+
+// El usuario demo puede registrar pagos, pero no guardar archivos en el servidor
+const sinArchivos = multer().none();
+function recibirComprobante(req, res, next) {
+    if (!enModoDemo()) {
+        return subirComprobante.single('comprobante')(req, res, (error) => {
+            if (!error) return next();
+            const mensaje = mensajeErrorComprobante(error);
+            if (mensaje) return res.status(400).json({ success: false, error: mensaje });
+            console.error('Error al guardar el comprobante:', error);
+            return res.status(500).json({ success: false, error: 'No se pudo guardar el comprobante.' });
+        });
+    }
+    return sinArchivos(req, res, (error) => {
+        if (error) return res.status(403).json({ success: false, error: 'La cuenta demo no permite subir comprobantes.' });
+        return next();
+    });
+}
 
 // Rutas para descuentos y prórrogas
 router.post('/descuento', verifyToken, async (req, res) => {
@@ -207,8 +265,28 @@ router.put('/:id/estado', verifyToken, async (req, res) => {
     }
 });
 
+// Ver el comprobante de un pago (solo con sesión y si pertenece a un pago registrado)
+router.get('/comprobantes/:archivo', verifyToken, async (req, res) => {
+    try {
+        const { archivo } = req.params;
+        if (!NOMBRE_COMPROBANTE.test(archivo) || !(await facturacionService.existeComprobante(archivo))) {
+            return res.status(404).send('Comprobante no encontrado');
+        }
+        res.set('Cache-Control', 'private, no-store');
+        res.sendFile(path.join(CARPETA_COMPROBANTES, archivo), (error) => {
+            if (error && !res.headersSent) res.status(404).send('Comprobante no encontrado');
+        });
+    } catch (error) {
+        console.error('Error al mostrar el comprobante:', error);
+        res.status(500).send('No se pudo mostrar el comprobante');
+    }
+});
+
 // Registrar pago de factura
-router.post('/:id/pago', verifyToken, async (req, res) => {
+router.post('/:id/pago',
+    // Al leer el formulario, multer pierde el contexto de la petición; por eso se vuelve a fijar la base
+    [verifyToken, recibirComprobante, usarBaseSegunSesion],
+    async (req, res) => {
     try {
         const { id: facturaId } = req.params; 
         const usuario = req.session.user;
@@ -217,7 +295,8 @@ router.post('/:id/pago', verifyToken, async (req, res) => {
         // Llama al servicio que ahora contiene toda la lógica
         const resultado = await facturacionService.registrarPagoFactura(facturaId, usuario, {
             metodo_pago,
-            monto_recibido: monto_recibido ?? monto
+            monto_recibido: monto_recibido ?? monto,
+            comprobante_archivo: req.file ? req.file.filename : null
         });
 
         if (resultado.success) {
@@ -228,6 +307,8 @@ router.post('/:id/pago', verifyToken, async (req, res) => {
         }
 
     } catch (error) {
+        // Si el pago no se guardó, el comprobante queda huérfano en el disco
+        if (req.file) fs.promises.unlink(req.file.path).catch(() => {});
         console.error('Error al registrar pago:', error);
         res.status(500).json({ error: 'Error interno del servidor al registrar el pago.' });
     }

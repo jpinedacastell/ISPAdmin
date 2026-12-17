@@ -680,6 +680,7 @@
 </style>
 
 <%- include('../partials/footer') %>
+<script src="/js/pagoFactura.js"></script>
 
 <!-- Custom JS -->
 <script>
@@ -1036,11 +1037,13 @@ document.querySelectorAll('.registrar-pago').forEach(button => {
                         <option value="tarjeta">Tarjeta</option>
                     </select>
                 </div>
+                ${PagoFactura.htmlCampoComprobante()}
             `,
             focusConfirm: false,
             showCancelButton: true,
 	            confirmButtonText: 'Registrar',
 	            cancelButtonText: 'Cancelar',
+                didOpen: () => PagoFactura.activarCampoComprobante(document.getElementById('metodoPago')),
 	            preConfirm: () => {
                     const montoRecibido = parseFloat(document.getElementById('montoRecibido').value);
 
@@ -1049,25 +1052,24 @@ document.querySelectorAll('.registrar-pago').forEach(button => {
                         return false;
                     }
 
+                    const comprobante = PagoFactura.comprobanteSeleccionado();
+                    const errorComprobante = PagoFactura.validarComprobante(comprobante);
+                    if (errorComprobante) {
+                        Swal.showValidationMessage(errorComprobante);
+                        return false;
+                    }
+
 	                return {
 	                    metodo_pago: document.getElementById('metodoPago').value,
-                        monto_recibido: montoRecibido
+                        monto_recibido: montoRecibido,
+                        comprobante
 	                }
 	            }
         });
 
         if (formValues) {
             try {
-                const response = await fetch(`/facturacion/${facturaId}/pago`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'CSRF-Token': '<%= csrfToken %>'
-                    },
-                    body: JSON.stringify(formValues)
-                });
-
-                const result = await response.json();
+                const result = await PagoFactura.enviarPagoFactura(facturaId, formValues, '<%= csrfToken %>');
 
 	                if (result.success) {
                         const abono = Number(result.data?.abono_generado || 0);

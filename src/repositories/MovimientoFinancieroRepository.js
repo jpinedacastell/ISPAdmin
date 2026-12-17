@@ -19,19 +19,28 @@ class MovimientoFinancieroRepository {
     }
 
     /** Ingreso por el cobro de una factura */
-    async registrarPagoDeFactura({ monto, descripcion, clienteId, facturaId, usuarioId, usuarioNombre }) {
+    async registrarPagoDeFactura({ monto, descripcion, clienteId, facturaId, usuarioId, usuarioNombre, comprobanteArchivo = null }) {
         await this.conexion.query(
             `INSERT INTO movimientos_financieros 
-                    (tipo, monto, descripcion, cliente_id, factura_id, usuario_id, usuario_nombre) 
-                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            ['ingreso', monto, descripcion, clienteId, facturaId, usuarioId, usuarioNombre]
+                    (tipo, monto, descripcion, cliente_id, factura_id, usuario_id, usuario_nombre, comprobante_archivo) 
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            ['ingreso', monto, descripcion, clienteId, facturaId, usuarioId, usuarioNombre, comprobanteArchivo]
         );
+    }
+
+    /** Pago que tiene guardado ese comprobante (para revisar que exista antes de mostrarlo) */
+    async pagoConComprobante(archivo) {
+        const [pagos] = await this.conexion.query(
+            'SELECT id, factura_id FROM movimientos_financieros WHERE comprobante_archivo = ? LIMIT 1',
+            [archivo]
+        );
+        return pagos[0];
     }
 
     /** Cada pago o abono de una factura, del más antiguo al más reciente */
     async pagosDeFactura(facturaId) {
         const [pagos] = await this.conexion.query(`
-            SELECT id, monto, fecha, usuario_nombre
+            SELECT id, monto, fecha, usuario_nombre, comprobante_archivo
             FROM movimientos_financieros
             WHERE factura_id = ?
               AND tipo = 'ingreso'
@@ -43,7 +52,7 @@ class MovimientoFinancieroRepository {
     /** Pagos de todas las facturas de un cliente, con el número de factura */
     async pagosDeCliente(clienteId) {
         const [pagos] = await this.conexion.query(`
-            SELECT m.id, m.factura_id, m.monto, m.fecha, f.numero_factura
+            SELECT m.id, m.factura_id, m.monto, m.fecha, m.comprobante_archivo, f.numero_factura
             FROM movimientos_financieros m
             LEFT JOIN facturas f ON f.id = m.factura_id
             WHERE m.cliente_id = ?

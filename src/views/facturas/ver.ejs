@@ -5,6 +5,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/js/pagoFactura.js"></script>
 <script>
     // Almacenar el ID de la factura
     const facturaId = <%= JSON.stringify(factura.id) %>;
@@ -898,6 +899,11 @@ const pagoParcial = factura.estado !== 'pagada' && (montoPagado + creditoAplicad
                                     <% } else { %>
                                         <span class="badge bg-warning text-dark">Abono</span>
                                     <% } %>
+                                    <% if (pago.comprobante_archivo) { %>
+                                        <a href="/facturacion/comprobantes/<%= pago.comprobante_archivo %>" target="_blank" rel="noopener" class="ms-2 small text-decoration-none d-print-none" title="Ver comprobante de transferencia">
+                                            <i class="fas fa-paperclip"></i> Comprobante
+                                        </a>
+                                    <% } %>
                                 </td>
                                 <td class="text-end">L <%= Number(pago.monto).toFixed(2) %></td>
                                 <td class="text-end">L <%= saldoHistorial.toFixed(2) %></td>
@@ -1403,11 +1409,13 @@ async function registrarPago() {
                     <option value="Tarjeta">Tarjeta</option>
                 </select>
             </div>
+            ${PagoFactura.htmlCampoComprobante()}
         `,
         focusConfirm: false,
         showCancelButton: true,
         confirmButtonText: 'Registrar',
         cancelButtonText: 'Cancelar',
+        didOpen: () => PagoFactura.activarCampoComprobante(document.getElementById('metodoPago')),
         preConfirm: () => {
             const montoRecibido = parseFloat(document.getElementById('montoRecibido').value);
 
@@ -1416,25 +1424,24 @@ async function registrarPago() {
                 return false;
             }
 
+            const comprobante = PagoFactura.comprobanteSeleccionado();
+            const errorComprobante = PagoFactura.validarComprobante(comprobante);
+            if (errorComprobante) {
+                Swal.showValidationMessage(errorComprobante);
+                return false;
+            }
+
             return {
                 metodo_pago: document.getElementById('metodoPago').value,
-                monto_recibido: montoRecibido
+                monto_recibido: montoRecibido,
+                comprobante
             }
         }
     });
 
     if (formValues) {
         try {
-            const response = await fetch(`/facturacion/${facturaId}/pago`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'CSRF-Token': '<%= csrfToken %>'
-                },
-                body: JSON.stringify(formValues)
-            });
-
-            const result = await response.json();
+            const result = await PagoFactura.enviarPagoFactura(facturaId, formValues, '<%= csrfToken %>');
 
             if (result.success) {
                 const abono = Number(result.data?.abono_generado || 0);
