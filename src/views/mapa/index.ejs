@@ -1,0 +1,132 @@
+<%- include('../partials/header') %>
+
+<%
+    const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+    const datos = { ubicados, centro, estados };
+%>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
+<style>
+    #mapaClientes { height: calc(100vh - 260px); min-height: 420px; border-radius: 10px; }
+    .mapa-leyenda label { cursor: pointer; user-select: none; }
+    .mapa-punto { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .mapa-sin-ubicacion { max-height: calc(100vh - 300px); overflow-y: auto; }
+    .leaflet-popup-content { margin: 12px 14px; }
+    @media (max-width: 992px) {
+        #mapaClientes { height: 60vh; }
+        .mapa-sin-ubicacion { max-height: none; }
+    }
+</style>
+
+<div class="main-content">
+    <div class="container-fluid px-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3 gap-2">
+            <div>
+                <h1 class="h3 mb-1">Mapa de clientes</h1>
+                <p class="text-muted mb-0">
+                    <%= plural(ubicados.length, 'cliente ubicado', 'clientes ubicados') %><% if (sinUbicacion.length) { %>, <%= sinUbicacion.length %> sin ubicación<% } %>.
+                    Toque un punto para ver el cliente.
+                </p>
+            </div>
+            <div class="mapa-leyenda d-flex flex-wrap gap-3 small">
+                <% Object.entries(estados).forEach(([clave, e]) => { %>
+                    <label>
+                        <input type="checkbox" class="form-check-input me-1 filtro-estado" value="<%= clave %>" checked>
+                        <span class="mapa-punto" style="background: <%= e.color %>;"></span><%= e.texto %> (<%= conteo[clave] %>)
+                    </label>
+                <% }) %>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-lg-9">
+                <div id="mapaClientes" class="shadow-sm"></div>
+            </div>
+            <div class="col-lg-3">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <strong>Sin ubicación</strong>
+                        <span class="badge bg-secondary ms-1"><%= sinUbicacion.length %></span>
+                    </div>
+                    <div class="card-body p-0">
+                        <% if (!sinUbicacion.length) { %>
+                            <div class="p-3 text-muted small">Todos los clientes están en el mapa.</div>
+                        <% } else { %>
+                            <div class="p-3 pb-2 small text-muted">Abra la ficha y use "Marcar en el mapa".</div>
+                            <div class="list-group list-group-flush mapa-sin-ubicacion">
+                                <% sinUbicacion.forEach((c) => { %>
+                                    <a href="/clientes/<%= c.id %>#ubicacion" class="list-group-item list-group-item-action small">
+                                        <span class="mapa-punto" style="background: <%= estados[c.estado].color %>;"></span>
+                                        <%= c.nombre %>
+                                        <% if (c.direccion) { %><div class="text-muted text-truncate"><%= c.direccion %></div><% } %>
+                                    </a>
+                                <% }) %>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="datosMapa" type="application/json"><%- JSON.stringify(datos).replace(/</g, '\\u003c') %></script>
+
+<%- include('../partials/footer') %>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    (() => {
+        const { ubicados, centro, estados } = JSON.parse(document.getElementById('datosMapa').textContent);
+        const mapa = L.map('mapaClientes').setView([centro.latitud, centro.longitud], 14);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(mapa);
+
+        const lempiras = (n) => 'L ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const escapar = (texto) => String(texto).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const whatsapp = (tel) => {
+            const d = String(tel).split(/[\/,;]|\s+-\s+/)[0].replace(/\D/g, '');
+            return d ? 'https://wa.me/' + (d.length === 8 ? '504' + d : d) : null;
+        };
+
+        const capas = {};
+        Object.keys(estados).forEach((clave) => { capas[clave] = L.layerGroup().addTo(mapa); });
+
+        ubicados.forEach((c) => {
+            const e = estados[c.estado];
+            const wa = whatsapp(c.telefono);
+            const popup = `
+                <div class="fw-semibold">${escapar(c.nombre)}</div>
+                <div class="small text-muted mb-1">${escapar(c.plan)}</div>
+                <div class="small mb-2"><span class="mapa-punto" style="background:${e.color}"></span>${e.texto}${c.saldo > 0 ? ' · debe ' + lempiras(c.saldo) : ''}</div>
+                ${c.direccion ? `<div class="small mb-2">${escapar(c.direccion)}</div>` : ''}
+                <div class="d-flex flex-wrap gap-1">
+                    <a class="btn btn-sm btn-primary text-white" href="/clientes/${c.id}">Ver ficha</a>
+                    <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener"
+                       href="https://www.google.com/maps/dir/?api=1&destination=${c.latitud},${c.longitud}">Cómo llegar</a>
+                    ${wa ? `<a class="btn btn-sm btn-outline-success" target="_blank" rel="noopener" href="${wa}"><i class="fab fa-whatsapp"></i></a>` : ''}
+                </div>`;
+            L.circleMarker([c.latitud, c.longitud], {
+                radius: 9, color: '#fff', weight: 2, fillColor: e.color, fillOpacity: 0.95
+            }).bindPopup(popup).addTo(capas[c.estado]);
+        });
+
+        if (ubicados.length > 1) {
+            mapa.fitBounds(L.latLngBounds(ubicados.map((c) => [c.latitud, c.longitud])), { padding: [40, 40], maxZoom: 17 });
+        } else if (ubicados.length === 1) {
+            mapa.setView([ubicados[0].latitud, ubicados[0].longitud], 16);
+        }
+
+        document.querySelectorAll('.filtro-estado').forEach((casilla) => {
+            casilla.addEventListener('change', () => {
+                if (casilla.checked) capas[casilla.value].addTo(mapa);
+                else capas[casilla.value].remove();
+            });
+        });
+    })();
+</script>
