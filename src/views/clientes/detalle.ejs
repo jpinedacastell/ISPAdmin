@@ -69,7 +69,11 @@
                                 <div class="small text-muted"><i class="fas fa-id-card me-1"></i><%= cliente.dni %></div>
                             <% } %>
                             <div class="mt-1">
-                                <% if (cliente.activo !== undefined && cliente.activo !== null) { %>
+                                <% if (cliente.servicio === 'cortado') { %>
+                                    <a href="/cortes" class="badge bg-dark text-decoration-none" title="Ver cortes">
+                                        <i class="fas fa-plug-circle-xmark me-1"></i>Cortado<% if (cliente.fecha_corte) { %> desde el <%= new Date(cliente.fecha_corte).toLocaleDateString('es-HN', { timeZone: 'America/Tegucigalpa' }) %><% } %>
+                                    </a>
+                                <% } else if (cliente.activo !== undefined && cliente.activo !== null) { %>
                                     <span class="badge <%= cliente.activo ? 'bg-success' : 'bg-danger' %>">
                                         <%= cliente.activo ? 'Servicio activo' : 'Servicio inactivo' %>
                                     </span>

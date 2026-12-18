@@ -53,11 +53,11 @@ describe('datos de la empresa', () => {
 });
 
 describe('configuración de facturación', () => {
-    const base = () => normalizarFacturacion({ dia_generacion: '5', dias_vencimiento: '10', prefijo_factura: 'FAC-' });
+    const base = () => normalizarFacturacion({ dia_generacion: '5', dias_vencimiento: '10', dias_gracia_corte: '5', prefijo_factura: 'FAC-' });
 
     it('convierte los días a enteros y conserva el prefijo tal cual', () => {
-        const d = normalizarFacturacion({ dia_generacion: '5', dias_vencimiento: '10', prefijo_factura: 'Recibo - ' });
-        assert.deepEqual(d, { diaGeneracion: 5, diasVencimiento: 10, prefijoFactura: 'Recibo - ' });
+        const d = normalizarFacturacion({ dia_generacion: '5', dias_vencimiento: '10', dias_gracia_corte: '3', prefijo_factura: 'Recibo - ' });
+        assert.deepEqual(d, { diaGeneracion: 5, diasVencimiento: 10, diasGraciaCorte: 3, prefijoFactura: 'Recibo - ' });
         assert.equal(validarFacturacion(base()), null);
     });
 
@@ -68,6 +68,12 @@ describe('configuración de facturación', () => {
 
     it('los días de vencimiento van de 1 a 90', () => {
         assert.match(validarFacturacion({ ...base(), diasVencimiento: 0 }), /vencimiento/);
+    });
+
+    it('los días de gracia para el corte van de 0 a 60', () => {
+        assert.equal(validarFacturacion({ ...base(), diasGraciaCorte: 0 }), null);
+        assert.match(validarFacturacion({ ...base(), diasGraciaCorte: 61 }), /gracia/);
+        assert.match(validarFacturacion({ ...base(), diasGraciaCorte: Number.NaN }), /gracia/);
     });
 
     it('el prefijo es obligatorio y tiene un máximo', () => {
