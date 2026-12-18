@@ -17,6 +17,7 @@ const { TicketRepository } = require('./TicketRepository');
 const { ServicioCatalogoRepository } = require('./ServicioCatalogoRepository');
 const { CorteRepository } = require('./CorteRepository');
 const { MapaRepository } = require('./MapaRepository');
+const { OnuRepository } = require('./OnuRepository');
 
 const crearRepositorios = (conexion) => ({
     clientes: new ClienteRepository(conexion),
@@ -33,7 +34,8 @@ const crearRepositorios = (conexion) => ({
     facturas: new FacturaRepository(conexion),
     tickets: new TicketRepository(conexion),
     servicios: new ServicioCatalogoRepository(conexion),
-    cortes: new CorteRepository(conexion)
+    cortes: new CorteRepository(conexion),
+    onus: new OnuRepository(conexion)
 });
 
 /**
