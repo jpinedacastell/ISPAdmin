@@ -1,0 +1,13 @@
+const repositorios = require('../../repositories');
+const { mikrotik } = require('../../integraciones/mikrotik');
+const { enModoDemo, ejecutarComo } = require('../../config/contextoDemo');
+const oltService = require('../olt');
+const { MedicionService } = require('./MedicionService');
+
+module.exports = new MedicionService({
+    medicionRepository: repositorios.mediciones,
+    oltService,
+    mikrotik,
+    enModoDemo,
+    ejecutarComo
+});

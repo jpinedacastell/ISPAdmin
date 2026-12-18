@@ -25,6 +25,13 @@ const mikrotik = {
         ]);
         return colas;
     },
+    /** Bytes acumulados de cada cola desde que el router encendió */
+    async leerTrafico() {
+        const [colas] = await ejecutarEnMikrotik(accesoMikrotik(), [
+            ['/queue/simple/print', '=.proplist=target,bytes,disabled']
+        ]);
+        return colas;
+    },
     async leerLista(lista) {
         const [entradas] = await ejecutarEnMikrotik(accesoMikrotik(), [
             ['/ip/firewall/address-list/print', '=.proplist=.id,address,comment,disabled', `?list=${lista}`]
