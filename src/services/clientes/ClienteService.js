@@ -2,6 +2,9 @@
 
 const { EliminarClienteService } = require('./EliminarClienteService');
 const { armarEstadoCuenta } = require('../../domain/clientes/estadoCuenta');
+const { nuevoToken, tokenValido, armarConsulta } = require('../../domain/clientes/consultaSaldo');
+
+const hoyEnHonduras = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Tegucigalpa' });
 
 const RESULTADO_ESTADO = Object.freeze({
     CAMBIADO: 'CAMBIADO',
@@ -60,6 +63,35 @@ class ClienteService {
         ]);
 
         return { cliente, ...armarEstadoCuenta({ facturas, pagos, saldoFavor: estadoPago?.saldo_favor }) };
+    }
+
+    /**
+     * Token del enlace de consulta del cliente. Se crea la primera vez y se
+     * cambia con `nuevo`, lo que deja sin servir el enlace anterior.
+     * Devuelve null si el cliente no existe.
+     * @param {string | number} id
+     * @param {{ nuevo?: boolean }} [opciones]
+     */
+    async enlaceConsulta(id, { nuevo = false } = {}) {
+        const actual = await this.clientes.tokenConsulta(id);
+        if (actual === undefined) return null;
+        if (actual && !nuevo) return actual;
+
+        const token = nuevoToken();
+        await this.clientes.guardarTokenConsulta(id, token);
+        return token;
+    }
+
+    /**
+     * Lo que ve el cliente al abrir su enlace, o null si el token no sirve
+     * @param {unknown} token
+     */
+    async consultaPublica(token) {
+        if (!tokenValido(token)) return null;
+        const id = await this.clientes.idPorTokenConsulta(token);
+        if (!id) return null;
+        const estadoCuenta = await this.estadoDeCuenta(id);
+        return estadoCuenta ? armarConsulta(estadoCuenta, hoyEnHonduras()) : null;
     }
 
     /**

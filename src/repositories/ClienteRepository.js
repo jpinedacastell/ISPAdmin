@@ -329,6 +329,20 @@ class ClienteRepository {
             [notaId, clienteId]
         );
     }
+
+    async tokenConsulta(id) {
+        const [filas] = await this.conexion.query('SELECT token_consulta FROM clientes WHERE id = ?', [id]);
+        return filas[0] ? filas[0].token_consulta : undefined;
+    }
+
+    async guardarTokenConsulta(id, token) {
+        await this.conexion.query('UPDATE clientes SET token_consulta = ? WHERE id = ?', [token, id]);
+    }
+
+    async idPorTokenConsulta(token) {
+        const [filas] = await this.conexion.query('SELECT id FROM clientes WHERE token_consulta = ?', [token]);
+        return filas[0] ? filas[0].id : null;
+    }
 }
 
 module.exports = { ClienteRepository };

@@ -1,0 +1,148 @@
+<%
+    const empresa = (sistema && sistema.empresa) || {};
+    const lempiras = (n) => 'L ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fecha = (iso) => iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '';
+    const nombreMes = (mes) => {
+        const texto = new Date(`${mes}-01T12:00:00Z`).toLocaleDateString('es-HN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        return texto.charAt(0).toUpperCase() + texto.slice(1);
+    };
+    const fechaAbono = (valor) => new Date(valor).toLocaleDateString('es-HN', { timeZone: 'America/Tegucigalpa', day: '2-digit', month: '2-digit', year: 'numeric' });
+    const ahora = new Date().toLocaleString('es-HN', { timeZone: 'America/Tegucigalpa', day: '2-digit', month: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const digitos = String(empresa.telefono || '').replace(/\D/g, '');
+    const telefonoEmpresa = digitos.length === 8 ? '504' + digitos : digitos;
+    const hayVencidas = consulta && consulta.pendientes.some((f) => f.vencida);
+%>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Mi saldo · <%= empresa.nombre || sistema.nombreSistema %></title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f1f5f9; }
+        .consulta { max-width: 560px; }
+        .consulta-logo { width: 48px; height: 48px; object-fit: contain; border-radius: 10px; background: #fff; }
+        .saldo-total { font-size: 2.2rem; font-weight: 700; line-height: 1.1; }
+        .tarjeta { border: 0; border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+        .fila-factura + .fila-factura { border-top: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body>
+    <main class="consulta mx-auto px-3 py-4">
+        <div class="d-flex align-items-center gap-2 mb-4">
+            <img src="<%= sistema.logoUrl %>" alt="" class="consulta-logo">
+            <div>
+                <div class="fw-semibold"><%= empresa.nombre || sistema.nombreSistema %></div>
+                <div class="small text-muted">Consulta de saldo</div>
+            </div>
+        </div>
+
+        <% if (demo) { %>
+            <div class="alert alert-info py-2 small">Cuenta demo: los datos son ficticios.</div>
+        <% } %>
+
+        <% if (!consulta) { %>
+            <div class="card tarjeta">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-link-slash fa-2x text-muted mb-3"></i>
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <h1 class="h5">No pudimos cargar tu saldo</h1>
+                        <p class="text-muted mb-0">Intenta de nuevo en unos minutos.</p>
+                    <% } else { %>
+                        <h1 class="h5">Este enlace no funciona</h1>
+                        <p class="text-muted mb-0">Puede que esté incompleto o que ya lo hayan cambiado. Pide uno nuevo a tu proveedor.</p>
+                    <% } %>
+                </div>
+            </div>
+        <% } else { %>
+            <h1 class="h4 mb-1">Hola, <%= consulta.nombre %></h1>
+            <% if (consulta.plan) { %><p class="text-muted mb-3">Plan <%= consulta.plan %></p><% } %>
+
+            <div class="card tarjeta mb-3">
+                <div class="card-body">
+                    <% if (consulta.alDia) { %>
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="fas fa-circle-check fa-2x text-success"></i>
+                            <div>
+                                <div class="fw-semibold fs-5">Estás al día</div>
+                                <div class="text-muted small">No tienes facturas pendientes.</div>
+                            </div>
+                        </div>
+                    <% } else { %>
+                        <div class="text-muted small">Saldo pendiente</div>
+                        <div class="saldo-total <%= hayVencidas ? 'text-danger' : '' %>"><%= lempiras(consulta.saldoPendiente) %></div>
+                        <div class="small mt-1 <%= hayVencidas ? 'text-danger' : 'text-muted' %>">
+                            <%= consulta.pendientes.length === 1 ? '1 factura pendiente' : `${consulta.pendientes.length} facturas pendientes` %><%= hayVencidas ? ', con pagos vencidos' : '' %>
+                        </div>
+                    <% } %>
+                    <% if (consulta.saldoFavor > 0) { %>
+                        <div class="alert alert-success py-2 small mt-3 mb-0">
+                            Tienes <strong><%= lempiras(consulta.saldoFavor) %></strong> a favor para tus próximas facturas.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <% if (consulta.pendientes.length) { %>
+                <div class="card tarjeta mb-3">
+                    <div class="card-body">
+                        <h2 class="h6 mb-2">Facturas pendientes</h2>
+                        <% consulta.pendientes.forEach((f) => { %>
+                            <div class="fila-factura d-flex justify-content-between align-items-center py-2">
+                                <div>
+                                    <div class="fw-semibold"><%= nombreMes(f.mes) %></div>
+                                    <div class="small text-muted">
+                                        Vence el <%= fecha(f.vencimiento) %>
+                                        <% if (f.pagado > 0) { %> · abonado <%= lempiras(f.pagado) %><% } %>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-semibold"><%= lempiras(f.saldo) %></div>
+                                    <% if (f.vencida) { %>
+                                        <span class="badge bg-danger">Vencida</span>
+                                    <% } else if (f.pagado > 0) { %>
+                                        <span class="badge bg-info">Pago parcial</span>
+                                    <% } else { %>
+                                        <span class="badge bg-warning text-dark">Por pagar</span>
+                                    <% } %>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                </div>
+            <% } %>
+
+            <% if (consulta.ultimosAbonos.length) { %>
+                <div class="card tarjeta mb-3">
+                    <div class="card-body">
+                        <h2 class="h6 mb-2">Tus últimos pagos</h2>
+                        <% consulta.ultimosAbonos.forEach((a) => { %>
+                            <div class="fila-factura d-flex justify-content-between py-2 small">
+                                <span><%= fechaAbono(a.fecha) %></span>
+                                <span class="fw-semibold"><%= lempiras(a.monto) %></span>
+                            </div>
+                        <% }) %>
+                    </div>
+                </div>
+            <% } %>
+
+            <% if (telefonoEmpresa) { %>
+                <div class="d-grid gap-2 mb-3">
+                    <a class="btn btn-success btn-lg" target="_blank" rel="noopener"
+                       href="https://wa.me/<%= telefonoEmpresa %>?text=<%= encodeURIComponent(consulta.alDia ? 'Hola, tengo una consulta sobre mi servicio.' : 'Hola, quiero pagar mi factura de internet.') %>">
+                        <i class="fab fa-whatsapp me-2"></i><%= consulta.alDia ? 'Escribirnos por WhatsApp' : 'Quiero pagar por WhatsApp' %>
+                    </a>
+                    <a class="btn btn-outline-secondary" href="tel:+<%= telefonoEmpresa %>"><i class="fas fa-phone me-2"></i>Llamar a <%= empresa.telefono %></a>
+                </div>
+            <% } %>
+
+            <p class="text-center text-muted small mb-0">Actualizado el <%= ahora %></p>
+        <% } %>
+    </main>
+</body>
+</html>

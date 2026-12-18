@@ -8,6 +8,14 @@ const { TIPO_RESULTADO } = require('../domain/clientes/ResultadoEliminacion');
 const { RESULTADO_ESTADO } = require('../services/clientes/ClienteService');
 const clienteService = require('../services/clientes');
 
+// nginx no avisa si la visita llegó por https, así que fuera de localhost se asume https
+const urlPublica = (req) => {
+    if (process.env.APP_URL) return process.env.APP_URL.replace(/\/+$/, '');
+    const host = req.get('host');
+    const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+    return `${local ? 'http' : 'https'}://${host}`;
+};
+
 // Ruta para listar clientes
 router.get('/', verifyToken, async (req, res) => {
     try {
@@ -59,6 +67,18 @@ router.get('/:id/edit', verifyToken, async (req, res) => {
     } catch (error) {
         console.error('Error al obtener cliente:', error);
         res.status(500).json({ error: 'Error al obtener cliente' });
+    }
+});
+
+// POST /clientes/:id/enlace-consulta - Enlace para que el cliente vea su saldo sin iniciar sesión
+router.post('/:id/enlace-consulta', verifyToken, async (req, res) => {
+    try {
+        const token = await clienteService.enlaceConsulta(req.params.id, { nuevo: req.body?.nuevo === true });
+        if (!token) return res.status(404).json({ success: false, error: 'Cliente no encontrado' });
+        res.json({ success: true, url: `${urlPublica(req)}/consulta/${token}` });
+    } catch (error) {
+        console.error('Error al crear el enlace de consulta:', error);
+        res.status(500).json({ success: false, error: 'No se pudo crear el enlace' });
     }
 });
 
