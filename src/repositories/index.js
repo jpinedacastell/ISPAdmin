@@ -19,6 +19,7 @@ const { CorteRepository } = require('./CorteRepository');
 const { MapaRepository } = require('./MapaRepository');
 const { OnuRepository } = require('./OnuRepository');
 const { MikrotikRepository } = require('./MikrotikRepository');
+const { MedicionRepository } = require('./MedicionRepository');
 
 const crearRepositorios = (conexion) => ({
     clientes: new ClienteRepository(conexion),
@@ -37,7 +38,8 @@ const crearRepositorios = (conexion) => ({
     servicios: new ServicioCatalogoRepository(conexion),
     cortes: new CorteRepository(conexion),
     onus: new OnuRepository(conexion),
-    mikrotik: new MikrotikRepository(conexion)
+    mikrotik: new MikrotikRepository(conexion),
+    mediciones: new MedicionRepository(conexion)
 });
 
 /**

@@ -330,6 +330,13 @@
                                 <i class="fas fa-sticky-note me-1"></i> Notas
                             </a>
                         </li>
+                        <% if (!locals.modoDemo) { %>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" data-bs-toggle="tab" href="#graficas" role="tab" id="pestanaGraficas">
+                                <i class="fas fa-chart-line me-1"></i> Gráficas
+                            </a>
+                        </li>
+                        <% } %>
                     </ul>
                 </div>
                 <div class="card-body">
@@ -625,6 +632,32 @@
                                 <% }); %>
                             </div>
                         </div>
+
+                        <!-- Gráficas -->
+                        <% if (!locals.modoDemo) { %>
+                        <div class="tab-pane fade" id="graficas" role="tabpanel" data-cliente-id="<%= cliente.id %>">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <small class="text-muted">Se mide cada 5 minutos desde la OLT y el MikroTik.</small>
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Rango">
+                                    <button type="button" class="btn btn-outline-primary active" data-rango="24h">24 horas</button>
+                                    <button type="button" class="btn btn-outline-primary" data-rango="7d">7 días</button>
+                                    <button type="button" class="btn btn-outline-primary" data-rango="30d">30 días</button>
+                                </div>
+                            </div>
+                            <div id="avisoGraficas" class="alert alert-light border small d-none"></div>
+                            <div id="cajaGraficas">
+                                <h6 class="fw-semibold mb-1">Señal de la ONU <small class="text-muted fw-normal">(dBm)</small></h6>
+                                <div class="grafica-cliente mb-4"><canvas id="graficaSenal" role="img" aria-label="Señal de la ONU"></canvas></div>
+                                <h6 class="fw-semibold mb-1">Velocidad <small class="text-muted fw-normal">(Mbps, promedio)</small></h6>
+                                <div class="grafica-cliente mb-4"><canvas id="graficaVelocidad" role="img" aria-label="Velocidad"></canvas></div>
+                                <h6 class="fw-semibold mb-0">Consumo por día <small class="text-muted fw-normal">(GB)</small></h6>
+                                <div class="small text-muted mb-1" id="totalConsumo"></div>
+                                <div class="grafica-cliente"><canvas id="graficaConsumo" role="img" aria-label="Consumo por día"></canvas></div>
+                            </div>
+                        </div>
+                        <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+                        <script defer src="/js/graficasCliente.js"></script>
+                        <% } %>
                     </div>
                 </div>
             </div>
@@ -740,6 +773,10 @@
     }
     .tarjeta-cliente .min-w-0 {
         min-width: 0;
+    }
+    .grafica-cliente {
+        position: relative;
+        height: 220px;
     }
     .tarjeta-cliente .seccion-cliente {
         font-size: 0.75rem;
