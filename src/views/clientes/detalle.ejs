@@ -166,6 +166,15 @@
                             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
                     <script defer src="/js/ubicacionCliente.js"></script>
 
+                    <!-- Equipo en la OLT -->
+                    <% if (!locals.modoDemo) { %>
+                        <h6 class="seccion-cliente">Equipo</h6>
+                        <div id="onuCliente" class="mb-4 small" data-cliente-id="<%= cliente.id %>" data-ip="<%= cliente.ip || '' %>">
+                            <span class="text-muted"><i class="fas fa-spinner fa-spin me-1"></i>Consultando la OLT…</span>
+                        </div>
+                        <script defer src="/js/onuCliente.js"></script>
+                    <% } %>
+
                     <!-- Plan -->
                     <h6 class="seccion-cliente">Plan</h6>
                     <% if (cliente.plan_nombre) { %>

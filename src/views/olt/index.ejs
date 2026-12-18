@@ -1,0 +1,395 @@
+<%- include('../partials/header') %>
+
+<%
+    const ESTADOS = {
+        en_linea: { texto: 'En línea', clase: 'bg-success' },
+        apagada: { texto: 'Apagada', clase: 'bg-secondary' },
+        otro: { texto: 'Conectando', clase: 'bg-warning text-dark' },
+        desconocido: { texto: 'Sin dato', clase: 'bg-light text-dark border' }
+    };
+    const SENAL = { buena: 'text-success', regular: 'text-warning', mala: 'text-danger fw-semibold' };
+    const MODOS = { iphost: 'IP desde OLT', router: 'Router', puente: 'Puente', manual: 'Manual' };
+    const hora = (fecha) => fecha.toLocaleTimeString('es-HN', { timeZone: 'America/Tegucigalpa', hour: '2-digit', minute: '2-digit' });
+%>
+
+<style>
+    .olt-resumen .card { border: 0; }
+    .olt-resumen .valor { font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+    .olt-tabla td, .olt-tabla th { vertical-align: middle; white-space: nowrap; }
+    .olt-tabla .desc { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+    #comandosAlta { background: #1e1e1e; color: #d4d4d4; font-size: .8rem; max-height: 260px; overflow: auto; border-radius: 6px; padding: .75rem; }
+    @media (max-width: 768px) {
+        .olt-resumen .valor { font-size: 1.25rem; }
+        .olt-tabla .col-opcional { display: none; }
+        .olt-tabla td, .olt-tabla th { white-space: normal; }
+    }
+</style>
+
+<div class="main-content">
+    <div class="container-fluid px-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3 gap-2">
+            <div>
+                <h1 class="h3 mb-1">OLT</h1>
+                <p class="text-muted mb-0">
+                    <% if (locals.leidoEn) { %>Última lectura: <%= hora(leidoEn) %><% } else { %>ONUs de la OLT<% } %>
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/olt?actualizar=1" class="btn btn-outline-secondary"><i class="fas fa-rotate me-1"></i>Actualizar</a>
+                <% if (!problema) { %>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAlta">
+                        <i class="fas fa-plus me-1"></i>Registrar ONU
+                    </button>
+                <% } %>
+            </div>
+        </div>
+
+        <% if (problema) { %>
+            <div class="alert alert-warning"><i class="fas fa-triangle-exclamation me-2"></i><%= problema %></div>
+        <% } else { %>
+
+        <% if (!escritura) { %>
+            <div class="alert alert-info small">
+                <i class="fas fa-circle-info me-1"></i>
+                El registro de ONUs está en modo prueba: se pueden ver los comandos, pero todavía no se mandan a la OLT.
+            </div>
+        <% } %>
+
+        <div class="row g-3 mb-3 olt-resumen">
+            <% [
+                ['Total', resumen.total, 'text-dark'],
+                ['En línea', resumen.enLinea, 'text-success'],
+                ['Apagadas', resumen.apagadas, 'text-secondary'],
+                ['Señal mala', resumen.senalMala, 'text-danger'],
+                ['Sin cliente', resumen.sinCliente, 'text-warning']
+            ].forEach(([texto, valor, clase]) => { %>
+                <div class="col-6 col-md">
+                    <div class="card shadow-sm h-100"><div class="card-body py-2">
+                        <div class="small text-muted"><%= texto %></div>
+                        <div class="valor <%= clase %>"><%= valor %></div>
+                    </div></div>
+                </div>
+            <% }) %>
+        </div>
+
+        <% if (Object.keys(duplicadas).length) { %>
+            <div class="alert alert-danger small">
+                <strong><i class="fas fa-clone me-1"></i>IPs repetidas:</strong>
+                <% Object.entries(duplicadas).forEach(([ip, lista], i) => { %><%= i ? ' · ' : ' ' %><%= ip %> en las ONUs <%= lista.join(' y ') %><% }) %>.
+                Dos equipos con la misma IP chocan entre sí.
+            </div>
+        <% } %>
+
+        <div class="card shadow-sm mb-4">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0 olt-tabla">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ONU</th>
+                            <th>Estado</th>
+                            <th>Cliente</th>
+                            <th class="col-opcional">Nombre en la OLT</th>
+                            <th class="col-opcional">IP</th>
+                            <th class="col-opcional">Señal</th>
+                            <th class="col-opcional">Modelo</th>
+                            <th class="col-opcional">Serie</th>
+                            <th class="col-opcional">Encendida</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (!onus.length) { %>
+                            <tr><td colspan="9" class="text-center text-muted py-4">La OLT no tiene ONUs registradas.</td></tr>
+                        <% } %>
+                        <% onus.forEach((o) => { const e = ESTADOS[o.estado] || ESTADOS.desconocido; %>
+                            <tr>
+                                <td>
+                                    <span class="fw-semibold"><%= o.pon %>:<%= o.onuId %></span>
+                                    <div class="d-md-none small">
+                                        <span class="<%= o.ipRepetida ? 'text-danger fw-semibold' : 'text-muted' %>"><%= o.ip || MODOS[o.modo] %></span>
+                                        <% if (o.rx !== null) { %><span class="<%= SENAL[o.senal] %>"> · <%= o.rx.toFixed(1) %></span><% } %>
+                                    </div>
+                                </td>
+                                <td><span class="badge <%= e.clase %>"><%= e.texto %></span></td>
+                                <td>
+                                    <% if (o.cliente) { %>
+                                        <a href="/clientes/<%= o.cliente.id %>"><%= o.cliente.nombre %></a>
+                                    <% } else { %>
+                                        <button type="button" class="btn btn-sm btn-outline-primary py-0 btn-vincular"
+                                                data-sn="<%= o.sn %>" data-onu="<%= o.pon %>:<%= o.onuId %>"
+                                                data-sugerido="<%= o.sugerido ? o.sugerido.id : '' %>">
+                                            <i class="fas fa-link"></i><span class="d-none d-md-inline ms-1">Vincular</span>
+                                        </button>
+                                        <% if (o.sugerido) { %><span class="small text-muted ms-1 d-none d-md-inline">¿<%= o.sugerido.nombre %> <%= o.sugerido.apellido %>?</span><% } %>
+                                    <% } %>
+                                </td>
+                                <td class="col-opcional desc small" title="<%= o.descripcion %>"><%= o.descripcion %></td>
+                                <td class="col-opcional <%= o.ipRepetida ? 'text-danger fw-semibold' : '' %>">
+                                    <%= o.ip || '—' %>
+                                    <div class="small text-muted"><%= MODOS[o.modo] || o.modo %></div>
+                                </td>
+                                <td class="col-opcional <%= SENAL[o.senal] || 'text-muted' %>"><%= o.rx !== null ? o.rx.toFixed(2) + ' dBm' : '—' %></td>
+                                <td class="col-opcional small"><%= o.modelo || o.perfil %></td>
+                                <td class="col-opcional small font-monospace"><%= o.sn %></td>
+                                <td class="col-opcional small"><%= o.encendida %></td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white small text-muted">
+                Señal: buena hasta -25 dBm, regular hasta -27 dBm, mala por debajo.
+            </div>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<% if (!problema) { %>
+<div class="modal fade" id="modalAlta" tabindex="-1" aria-labelledby="tituloAlta" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tituloAlta">Registrar ONU</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formAlta" class="row g-3" autocomplete="off">
+                    <div class="col-md-4">
+                        <label class="form-label" for="altaPon">Puerto PON</label>
+                        <select class="form-select" id="altaPon" name="pon">
+                            <% pons.forEach((p) => { %><option value="<%= p %>"><%= p %></option><% }) %>
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label" for="altaSn">Número de serie</label>
+                        <div class="input-group">
+                            <input class="form-control font-monospace text-uppercase" id="altaSn" name="sn" list="snNuevas"
+                                   placeholder="HWTC1234ABCD" maxlength="12" required>
+                            <button class="btn btn-outline-secondary" type="button" id="btnBuscarNuevas">
+                                <i class="fas fa-magnifying-glass me-1"></i>Buscar nuevas
+                            </button>
+                        </div>
+                        <datalist id="snNuevas"></datalist>
+                        <div class="form-text" id="ayudaNuevas">Conecte la ONU al puerto y toque "Buscar nuevas".</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="altaCliente">Cliente</label>
+                        <select class="form-select" id="altaCliente" name="clienteId" required>
+                            <option value="">Elija el cliente…</option>
+                            <% clientesLibres.forEach((c) => { %>
+                                <option value="<%= c.id %>" data-ip="<%= c.ip || '' %>"><%= c.nombre %> <%= c.apellido %><%= c.estado === 'inactivo' ? ' (inactivo)' : '' %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="altaIp">IP fija</label>
+                        <div class="input-group">
+                            <input class="form-control" id="altaIp" name="ip" placeholder="172.100.1.x" required>
+                            <button class="btn btn-outline-secondary" type="button" id="btnSugerirIp">Sugerir</button>
+                        </div>
+                        <div class="form-text">La misma IP de la cola del cliente en el MikroTik.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="altaPerfil">Perfil de ONU</label>
+                        <select class="form-select" id="altaPerfil" name="perfil">
+                            <% perfiles.forEach((p) => { %><option value="<%= p %>"><%= p %></option><% }) %>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="altaVelocidad">Velocidad de bajada</label>
+                        <select class="form-select" id="altaVelocidad" name="velocidad">
+                            <% velocidades.forEach((v) => { %><option value="<%= v %>"><%= v.replace('ADMINOLT-', '').replace('-MEGAS-DOWN', ' Mbps') %></option><% }) %>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label d-block">¿Cómo se pone la IP?</label>
+                        <% Object.entries(metodos).forEach(([clave, texto], i) => { %>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="metodo" id="metodo_<%= clave %>" value="<%= clave %>" <%= i === 0 ? 'checked' : '' %>>
+                                <label class="form-check-label" for="metodo_<%= clave %>"><%= texto %></label>
+                            </div>
+                        <% }) %>
+                        <div class="form-text" id="ayudaMetodo"></div>
+                    </div>
+                </form>
+
+                <div id="resultadoAlta" class="mt-3 d-none">
+                    <div class="small text-muted mb-1" id="textoAlta"></div>
+                    <pre id="comandosAlta" class="mb-2"></pre>
+                    <div id="tarjetaTecnico" class="card border-info d-none">
+                        <div class="card-body small">
+                            <div class="fw-semibold mb-2">Datos para poner a mano en la ONU</div>
+                            <div id="datosTecnico" class="font-monospace"></div>
+                            <div class="d-flex gap-2 mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="btnCopiarTecnico"><i class="fas fa-copy me-1"></i>Copiar</button>
+                                <a class="btn btn-sm btn-outline-success" id="btnWhatsTecnico" target="_blank" rel="noopener"><i class="fab fa-whatsapp me-1"></i>WhatsApp</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-primary" id="btnVistaPrevia"><i class="fas fa-eye me-1"></i>Ver comandos</button>
+                <button type="button" class="btn btn-primary" id="btnRegistrar" <%= escritura ? '' : 'disabled' %>
+                        title="<%= escritura ? '' : 'Todavía no está activado' %>">
+                    <i class="fas fa-check me-1"></i>Registrar en la OLT
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="datosOlt" type="application/json"><%- JSON.stringify({
+    clientes: clientesLibres.map((c) => ({ id: c.id, nombre: c.nombre + ' ' + c.apellido })),
+    metodosPorPerfil
+}).replace(/</g, '\\u003c') %></script>
+<% } %>
+
+<%- include('../partials/footer') %>
+
+<% if (!problema) { %>
+<script>
+    (() => {
+        const { clientes, metodosPorPerfil } = JSON.parse(document.getElementById('datosOlt').textContent);
+        const csrf = document.querySelector('meta[name="csrf-token"]').content;
+        const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        const pedir = async (url, cuerpo) => {
+            const opciones = cuerpo
+                ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'CSRF-Token': csrf }, body: JSON.stringify(cuerpo) }
+                : { headers: { Accept: 'application/json' } };
+            const respuesta = await fetch(url, opciones);
+            const datos = await respuesta.json().catch(() => ({}));
+            if (!respuesta.ok || !datos.success) throw new Error(datos.error || 'No se pudo completar');
+            return datos;
+        };
+
+        // Vincular una ONU que ya está en la OLT con un cliente
+        document.querySelectorAll('.btn-vincular').forEach((boton) => {
+            boton.addEventListener('click', async () => {
+                const opciones = clientes.map((c) => `<option value="${c.id}" ${String(c.id) === boton.dataset.sugerido ? 'selected' : ''}>${escapar(c.nombre)}</option>`).join('');
+                const { isConfirmed, value } = await Swal.fire({
+                    title: `Vincular ONU ${escapar(boton.dataset.onu)}`,
+                    html: `<select id="swalCliente" class="form-select"><option value="">Elija el cliente…</option>${opciones}</select>`,
+                    showCancelButton: true,
+                    confirmButtonText: 'Vincular',
+                    cancelButtonText: 'Cancelar',
+                    preConfirm: () => {
+                        const id = document.getElementById('swalCliente').value;
+                        if (!id) Swal.showValidationMessage('Elija el cliente');
+                        return id;
+                    }
+                });
+                if (!isConfirmed) return;
+                try {
+                    const r = await pedir('/olt/vincular', { clienteId: value, sn: boton.dataset.sn });
+                    await Swal.fire({ icon: 'success', title: 'ONU vinculada', text: `${r.cliente}${r.ip ? ' · IP ' + r.ip : ''}`, timer: 1800, showConfirmButton: false });
+                    location.reload();
+                } catch (error) {
+                    Swal.fire({ icon: 'error', title: 'No se pudo vincular', text: error.message });
+                }
+            });
+        });
+
+        // ---- Registrar ONU ----
+        const form = document.getElementById('formAlta');
+        const campo = (nombre) => form.elements[nombre];
+        const resultado = document.getElementById('resultadoAlta');
+        const datosForm = () => Object.fromEntries(new FormData(form).entries());
+
+        const sugerirMetodo = () => {
+            const metodo = metodosPorPerfil[campo('perfil').value];
+            const ayuda = document.getElementById('ayudaMetodo');
+            if (metodo) {
+                document.getElementById('metodo_' + metodo).checked = true;
+                ayuda.textContent = 'Es el que se usó la última vez con este perfil.';
+            } else {
+                ayuda.textContent = 'Si la ONU no toma la IP de la OLT, elija "a mano" y el técnico la pone en la ONU.';
+            }
+        };
+        campo('perfil').addEventListener('change', sugerirMetodo);
+        sugerirMetodo();
+
+        campo('clienteId').addEventListener('change', () => {
+            const ip = campo('clienteId').selectedOptions[0]?.dataset.ip;
+            if (ip) campo('ip').value = ip;
+        });
+
+        document.getElementById('btnSugerirIp').addEventListener('click', async () => {
+            try {
+                campo('ip').value = (await pedir('/olt/ip-sugerida')).ip || '';
+            } catch (error) {
+                Swal.fire({ icon: 'error', title: 'No se pudo', text: error.message });
+            }
+        });
+
+        document.getElementById('btnBuscarNuevas').addEventListener('click', async (ev) => {
+            const boton = ev.currentTarget;
+            const ayuda = document.getElementById('ayudaNuevas');
+            boton.disabled = true;
+            ayuda.textContent = 'Buscando en el puerto ' + campo('pon').value + '…';
+            try {
+                const { sns } = await pedir('/olt/nuevas?pon=' + encodeURIComponent(campo('pon').value));
+                document.getElementById('snNuevas').innerHTML = sns.map((sn) => `<option value="${escapar(sn)}">`).join('');
+                if (sns.length === 1) campo('sn').value = sns[0];
+                ayuda.textContent = sns.length ? `Encontradas: ${sns.join(', ')}` : 'No hay ONUs nuevas en ese puerto.';
+            } catch (error) {
+                ayuda.textContent = error.message;
+            } finally {
+                boton.disabled = false;
+            }
+        });
+
+        const mostrarResultado = (datos, texto) => {
+            resultado.classList.remove('d-none');
+            document.getElementById('textoAlta').textContent = texto;
+            document.getElementById('comandosAlta').textContent = datos.comandos.join('\n');
+            const tarjeta = document.getElementById('tarjetaTecnico');
+            if (!datos.tecnico) return tarjeta.classList.add('d-none');
+            const t = datos.tecnico;
+            const lineas = [
+                `Cliente: ${datos.cliente}`, `IP: ${t.ip}`, `Máscara: ${t.mascara}`, `Puerta de enlace: ${t.gateway}`,
+                `VLAN: ${t.vlan}`, `DNS: ${t.dns1} y ${t.dns2}`
+            ];
+            document.getElementById('datosTecnico').innerHTML = lineas.map(escapar).join('<br>');
+            document.getElementById('btnCopiarTecnico').onclick = () => navigator.clipboard.writeText(lineas.join('\n'));
+            document.getElementById('btnWhatsTecnico').href = 'https://wa.me/?text=' + encodeURIComponent(lineas.join('\n'));
+            tarjeta.classList.remove('d-none');
+        };
+
+        document.getElementById('btnVistaPrevia').addEventListener('click', async () => {
+            try {
+                const datos = await pedir('/olt/alta/vista-previa', datosForm());
+                mostrarResultado(datos, `Quedaría como ONU ${datos.alta.pon}:${datos.alta.onuId} de ${datos.cliente}. Estos son los comandos:`);
+            } catch (error) {
+                resultado.classList.add('d-none');
+                Swal.fire({ icon: 'warning', title: 'Revise los datos', text: error.message });
+            }
+        });
+
+        document.getElementById('btnRegistrar').addEventListener('click', async (ev) => {
+            const boton = ev.currentTarget;
+            const { isConfirmed } = await Swal.fire({
+                icon: 'question',
+                title: '¿Registrar la ONU?',
+                text: 'Se mandan los comandos a la OLT y se guarda la configuración.',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, registrar',
+                cancelButtonText: 'Cancelar'
+            });
+            if (!isConfirmed) return;
+            boton.disabled = true;
+            try {
+                const datos = await pedir('/olt/alta', datosForm());
+                mostrarResultado(datos, `ONU registrada como ${datos.alta.pon}:${datos.alta.onuId}.${datos.aviso ? ' Aviso de la OLT: ' + datos.aviso : ''}`);
+                Swal.fire({ icon: 'success', title: 'ONU registrada', text: datos.tecnico ? 'Pase los datos al técnico para ponerlos en la ONU.' : 'Ya quedó vinculada con el cliente.' });
+                document.getElementById('modalAlta').addEventListener('hidden.bs.modal', () => location.assign('/olt?actualizar=1'), { once: true });
+            } catch (error) {
+                Swal.fire({ icon: 'error', title: 'No se registró', text: error.message });
+            } finally {
+                boton.disabled = false;
+            }
+        });
+    })();
+</script>
+<% } %>
