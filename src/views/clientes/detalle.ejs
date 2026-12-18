@@ -145,11 +145,18 @@
 
                     <!-- Estado de pago -->
                     <div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                             <h6 class="seccion-cliente mb-0">Estado de pago</h6>
-                            <a href="/clientes/<%= cliente.id %>/estado-cuenta" class="btn btn-sm btn-outline-primary">
-                                <i class="fas fa-file-invoice-dollar me-1"></i>Estado de cuenta
-                            </a>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-success text-nowrap" id="btnEnlaceConsulta"
+                                        data-telefono="<%= telefonos.length ? numeroWhatsApp(telefonos[0]) : '' %>"
+                                        data-nombre="<%= (cliente.nombre || '').split(' ')[0] %>" title="Enlace para que el cliente vea su saldo">
+                                    <i class="fas fa-link me-1"></i>Enlace
+                                </button>
+                                <a href="/clientes/<%= cliente.id %>/estado-cuenta" class="btn btn-sm btn-outline-primary text-nowrap">
+                                    <i class="fas fa-file-invoice-dollar me-1"></i>Estado de cuenta
+                                </a>
+                            </div>
                         </div>
                         <div>
                             <% 
@@ -1103,3 +1110,69 @@ document.querySelectorAll('.registrar-pago').forEach(button => {
     });
 });
 </script> 
+
+<script>
+    // Enlace para que el cliente consulte su saldo sin iniciar sesión
+    document.getElementById('btnEnlaceConsulta')?.addEventListener('click', async (evento) => {
+        const boton = evento.currentTarget;
+        const { telefono, nombre } = boton.dataset;
+        const pedirEnlace = async (nuevo) => {
+            const respuesta = await fetch('/clientes/<%= cliente.id %>/enlace-consulta', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({ nuevo })
+            });
+            const resultado = await respuesta.json();
+            if (!respuesta.ok || !resultado.success) throw new Error(resultado.error || 'No se pudo crear el enlace');
+            return resultado.url;
+        };
+
+        const mostrar = async (url) => {
+            const mensaje = `Hola ${nombre}, aquí puedes ver tu saldo y tus facturas pendientes: ${url}`;
+            const { isConfirmed, isDenied } = await Swal.fire({
+                title: 'Enlace de saldo',
+                html: `<p class="small text-muted mb-2">Con este enlace el cliente ve sus facturas pendientes y sus últimos pagos, sin iniciar sesión.</p>
+                       <input class="form-control form-control-sm" id="enlaceConsulta" readonly>`,
+                didOpen: () => { document.getElementById('enlaceConsulta').value = url; },
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: telefono ? '<i class="fab fa-whatsapp"></i> Enviar por WhatsApp' : 'Copiar',
+                denyButtonText: 'Copiar',
+                cancelButtonText: 'Cerrar',
+                confirmButtonColor: '#198754',
+                denyButtonColor: '#0d6efd',
+                footer: '<a href="#" id="cambiarEnlace" class="small text-danger">Cambiar enlace (el anterior deja de servir)</a>',
+                willOpen: () => {
+                    document.getElementById('cambiarEnlace').addEventListener('click', async (e) => {
+                        e.preventDefault();
+                        try {
+                            const nuevaUrl = await pedirEnlace(true);
+                            Swal.close();
+                            mostrar(nuevaUrl);
+                        } catch (error) {
+                            Swal.fire({ icon: 'error', title: 'Error', text: error.message });
+                        }
+                    });
+                }
+            });
+            if (isConfirmed && telefono) {
+                window.open(`https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+            } else if (isConfirmed || isDenied) {
+                await navigator.clipboard.writeText(url).catch(() => {});
+                Swal.fire({ icon: 'success', title: 'Enlace copiado', timer: 1200, showConfirmButton: false });
+            }
+        };
+
+        boton.disabled = true;
+        try {
+            mostrar(await pedirEnlace(false));
+        } catch (error) {
+            Swal.fire({ icon: 'error', title: 'Error', text: error.message });
+        } finally {
+            boton.disabled = false;
+        }
+    });
+</script>
