@@ -172,6 +172,24 @@
                             </div>
                             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
                         </form>
+                        <hr class="my-4">
+                        <form method="POST" action="/configuracion/cortes">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <h6 class="mb-1">Cortes de servicio</h6>
+                            <p class="small text-muted mb-2">
+                                Muestra la página <strong>Cortes</strong> en el menú, con los clientes que pasan de los días de gracia y la opción de cortarlos o reconectarlos.
+                                Cuando se conecte el MikroTik, el corte en el equipo también depende de este interruptor.
+                                Mientras esté apagado nadie se puede cortar desde ISPAdmin.
+                            </p>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" role="switch" id="cortes_habilitados" name="cortes_habilitados"
+                                       <%= sistema.cortesHabilitados ? 'checked' : '' %>>
+                                <label class="form-check-label" for="cortes_habilitados">
+                                    <%= sistema.cortesHabilitados ? 'Activada' : 'Desactivada' %>
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-outline-primary btn-sm"><i class="fas fa-save"></i> Guardar</button>
+                        </form>
                     <% } %>
                 </div>
             </div>

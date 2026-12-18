@@ -53,6 +53,12 @@ class ConfiguracionService {
         this.cache.delete(this.claveCache());
     }
 
+    /** @param {boolean} habilitados */
+    async guardarCortesHabilitados(habilitados) {
+        await this.repo.guardarCortesHabilitados(habilitados);
+        this.cache.delete(this.claveCache());
+    }
+
     obtenerFacturacion() {
         return this.repo.obtenerFacturacion();
     }

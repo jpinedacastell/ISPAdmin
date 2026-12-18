@@ -10,7 +10,9 @@ const CONFIG_POR_DEFECTO = Object.freeze({
         telefono: '(504) 8780-3554',
         direccion: 'Cofradia, Cortes, Honduras',
         email: 'info@conetxahn.com'
-    })
+    }),
+    // La función de cortes empieza apagada
+    cortesHabilitados: false
 });
 
 const LIMITES = Object.freeze({

@@ -9,6 +9,7 @@ const CONFIG_ID = 1;
  * @property {string} nombreSistema
  * @property {string} logoUrl
  * @property {{ nombre: string, rtn: string, telefono: string, direccion: string, email: string }} empresa
+ * @property {boolean} cortesHabilitados
  */
 
 class ConfiguracionRepository {
@@ -32,8 +33,15 @@ class ConfiguracionRepository {
                 telefono: fila.empresa_telefono ?? '',
                 direccion: fila.empresa_direccion ?? '',
                 email: fila.empresa_email ?? ''
-            }
+            },
+            // Antes de la migración 014 la columna no existe y queda apagado
+            cortesHabilitados: Boolean(fila.cortes_habilitados)
         };
+    }
+
+    /** @param {boolean} habilitados */
+    async guardarCortesHabilitados(habilitados) {
+        await this.pool.query('UPDATE config_sistema SET cortes_habilitados = ? WHERE id = ?', [habilitados ? 1 : 0, CONFIG_ID]);
     }
 
     /** @param {{ nombreSistema: string }} datos */
