@@ -67,6 +67,8 @@ describe('seguridadHeaders', () => {
         assert.equal(res.headers['X-Content-Type-Options'], 'nosniff');
         assert.match(res.headers['Content-Security-Policy'], /frame-ancestors 'self'/);
         assert.match(res.headers['Strict-Transport-Security'], /max-age=31536000/);
+        // el GPS solo para este sitio (mapa de clientes); cámara y micrófono siguen bloqueados
+        assert.equal(res.headers['Permissions-Policy'], 'camera=(), microphone=(), geolocation=(self)');
     });
 });
 
