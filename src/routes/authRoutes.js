@@ -7,6 +7,10 @@ const { bloquearEnDemo } = require('../middleware/modoDemo');
 const authController = require('../controllers/authController');
 const authService = require('../services/auth');
 const { RESULTADO_PASSWORD } = require('../services/auth/AuthService');
+const { LimiteIntentos, mensajeBloqueo } = require('../domain/seguridad/limiteIntentos');
+
+// 5 fallos seguidos con el mismo usuario lo bloquean 15 minutos
+const limiteLogin = new LimiteIntentos();
 
 // Validaciones
 const validarLogin = [
@@ -27,17 +31,35 @@ router.get('/login', checkNotAuthenticated, authController.mostrarLogin); // <--
 // Ruta para procesar el login
 router.post('/login', validarLogin, async (req, res) => {
     try {
+        const errores = validationResult(req);
+        if (!errores.isEmpty()) {
+            return res.status(400).json({ success: false, error: errores.array()[0].msg });
+        }
+
         const { usuario, password } = req.body;
+
+        const bloqueo = limiteLogin.estado(usuario);
+        if (bloqueo.bloqueado) {
+            res.set('Retry-After', String(bloqueo.segundosRestantes));
+            return res.status(429).json({ success: false, error: mensajeBloqueo(bloqueo.segundosRestantes) });
+        }
 
         // El usuario demo solo existe en la base demo
         const esDemo = Boolean(process.env.DEMO_USUARIO) && usuario === process.env.DEMO_USUARIO;
         const admin = await ejecutarComo(esDemo, () => authService.autenticar(usuario, password));
         if (!admin) {
+            const despues = limiteLogin.registrarFallo(usuario);
+            if (despues.bloqueado) {
+                console.warn(`Login bloqueado por intentos fallidos: ${String(usuario).slice(0, 50)}`);
+                res.set('Retry-After', String(despues.segundosRestantes));
+                return res.status(429).json({ success: false, error: mensajeBloqueo(despues.segundosRestantes) });
+            }
             return res.status(401).json({
                 success: false,
                 error: 'Usuario o contraseña incorrectos'
             });
         }
+        limiteLogin.limpiar(usuario);
 
         // Guardar usuario en sesión
         req.session.user = { ...admin, demo: esDemo };
@@ -123,3 +145,4 @@ router.get('/logout', (req, res) => {
 });
 
 module.exports = router;
+module.exports.limiteLogin = limiteLogin;
