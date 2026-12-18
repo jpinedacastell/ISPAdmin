@@ -186,6 +186,8 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en el puerto ${PORT}`);
   iniciarRevisionFacturasVencidas();
+  // Lectura de la OLT en segundo plano para que /olt abra rápido
+  require('./services/olt').mantenerActualizado();
 });
 
 // Manejador de error 404

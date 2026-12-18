@@ -324,6 +324,25 @@ describe('servicio de la OLT', () => {
         assert.equal(lecturas(), 2);
     });
 
+    it('dos pedidos a la vez comparten la misma lectura', async () => {
+        const { servicio, lecturas } = crearServicio();
+        await Promise.all([servicio.panel({ fresco: true }), servicio.panel({ fresco: true }), servicio.onusNuevas('0/1')]);
+        // una lectura de la configuración + la búsqueda de ONUs nuevas
+        assert.equal(lecturas(), 2);
+    });
+
+    it('se refresca sola en segundo plano y se puede detener', async () => {
+        const { servicio, lecturas } = crearServicio();
+        const detener = servicio.mantenerActualizado(20);
+        await new Promise((r) => setTimeout(r, 70));
+        detener();
+        const hechas = lecturas();
+        assert.ok(hechas >= 2, `lecturas: ${hechas}`);
+        await new Promise((r) => setTimeout(r, 50));
+        assert.equal(lecturas(), hechas);
+        assert.equal(typeof crearServicio({ configurada: false }).servicio.mantenerActualizado()(), 'undefined');
+    });
+
     it('sin SNMP igual muestra la lista', async () => {
         const { servicio } = crearServicio({ fallaSnmp: true });
         const panel = await servicio.panel();

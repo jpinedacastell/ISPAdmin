@@ -16,7 +16,9 @@ class ErrorOltServicio extends Error {
     }
 }
 
-const VIGENCIA_MS = 60 * 1000;
+// La lectura se refresca sola cada 3 minutos; se usa mientras tenga menos de 5
+const VIGENCIA_MS = 5 * 60 * 1000;
+const REFRESCO_MS = 3 * 60 * 1000;
 const PONS = ['0/1', '0/2', '0/3', '0/4', '0/5', '0/6', '0/7', '0/8'];
 // Palabras con las que la consola de la OLT avisa que un comando falló
 const FALLO = /(%\s*(unknown|invalid|incomplete|error)|error|fail|not exist|already exist)/i;
@@ -34,6 +36,8 @@ class OltService {
         this.ahora = ahora;
         /** @type {{ configuracion: any[], snmp: Record<string, any>, leidoEn: number } | null} */
         this.cache = null;
+        /** @type {Promise<any> | null} */
+        this.leyendo = null;
     }
 
     /** La cuenta demo nunca habla con la OLT real. */
@@ -53,6 +57,14 @@ class OltService {
     async leerOlt({ fresco = false } = {}) {
         this.revisarAcceso();
         if (!fresco && this.cache && this.ahora() - this.cache.leidoEn < VIGENCIA_MS) return this.cache;
+        // Si ya hay una lectura en camino, se espera esa en vez de abrir otra sesión
+        if (!this.leyendo) {
+            this.leyendo = this.leerTodo().finally(() => { this.leyendo = null; });
+        }
+        return this.leyendo;
+    }
+
+    async leerTodo() {
         const configuracion = await this.leerConfiguracion();
         let snmp = {};
         try {
@@ -63,6 +75,22 @@ class OltService {
         }
         this.cache = { configuracion, snmp, leidoEn: this.ahora() };
         return this.cache;
+    }
+
+    /**
+     * Lee la OLT en segundo plano cada cierto tiempo para que /olt abra rápido.
+     * Devuelve una función para detenerlo.
+     */
+    mantenerActualizado(cadaMs = REFRESCO_MS) {
+        if (!this.olt.configurada()) return () => {};
+        const refrescar = () => this.leerOlt({ fresco: true }).catch((error) => {
+            console.error('No se pudo refrescar la lectura de la OLT:', error.message);
+        });
+        const inicio = setTimeout(refrescar, 15 * 1000);
+        const reloj = setInterval(refrescar, cadaMs);
+        inicio.unref();
+        reloj.unref();
+        return () => { clearTimeout(inicio); clearInterval(reloj); };
     }
 
     async panel({ fresco = false } = {}) {
