@@ -24,6 +24,8 @@ const LIMITES = Object.freeze({
     DIA_GENERACION_MAX: 28,
     DIAS_VENCIMIENTO_MIN: 1,
     DIAS_VENCIMIENTO_MAX: 90,
+    DIAS_GRACIA_CORTE_MIN: 0,
+    DIAS_GRACIA_CORTE_MAX: 60,
     PREFIJO_MAX: 10
 });
 
@@ -103,6 +105,7 @@ function normalizarFacturacion(body) {
     return {
         diaGeneracion: entero(body.dia_generacion),
         diasVencimiento: entero(body.dias_vencimiento),
+        diasGraciaCorte: entero(body.dias_gracia_corte),
         prefijoFactura: String(body.prefijo_factura ?? '')
     };
 }
@@ -115,6 +118,10 @@ const REGLAS_FACTURACION = Object.freeze([
     {
         esValido: (d) => enRango(d.diasVencimiento, LIMITES.DIAS_VENCIMIENTO_MIN, LIMITES.DIAS_VENCIMIENTO_MAX),
         mensaje: `Los días de vencimiento deben estar entre ${LIMITES.DIAS_VENCIMIENTO_MIN} y ${LIMITES.DIAS_VENCIMIENTO_MAX}`
+    },
+    {
+        esValido: (d) => enRango(d.diasGraciaCorte, LIMITES.DIAS_GRACIA_CORTE_MIN, LIMITES.DIAS_GRACIA_CORTE_MAX),
+        mensaje: `Los días de gracia para el corte deben estar entre ${LIMITES.DIAS_GRACIA_CORTE_MIN} y ${LIMITES.DIAS_GRACIA_CORTE_MAX}`
     },
     { esValido: (d) => d.prefijoFactura.trim() !== '', mensaje: 'El prefijo de factura es obligatorio' },
     {

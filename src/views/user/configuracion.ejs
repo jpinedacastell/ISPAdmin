@@ -142,21 +142,28 @@
                         <form method="POST" action="/configuracion/facturacion">
                             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                             <div class="row">
-                                <div class="col-md-4 mb-3">
+                                <div class="col-md-6 col-lg-3 mb-3">
                                     <label for="dia_generacion" class="form-label">Día de generación</label>
                                     <input type="number" class="form-control" id="dia_generacion" name="dia_generacion"
                                            value="<%= facturacion.dia_generacion %>"
                                            min="<%= limites.DIA_GENERACION_MIN %>" max="<%= limites.DIA_GENERACION_MAX %>" required>
                                     <div class="form-text">Día del mes en que se generan las facturas (<%= limites.DIA_GENERACION_MIN %>–<%= limites.DIA_GENERACION_MAX %>).</div>
                                 </div>
-                                <div class="col-md-4 mb-3">
+                                <div class="col-md-6 col-lg-3 mb-3">
                                     <label for="dias_vencimiento" class="form-label">Días de vencimiento</label>
                                     <input type="number" class="form-control" id="dias_vencimiento" name="dias_vencimiento"
                                            value="<%= facturacion.dias_vencimiento %>"
                                            min="<%= limites.DIAS_VENCIMIENTO_MIN %>" max="<%= limites.DIAS_VENCIMIENTO_MAX %>" required>
                                     <div class="form-text">Días para pagar después de la emisión.</div>
                                 </div>
-                                <div class="col-md-4 mb-3">
+                                <div class="col-md-6 col-lg-3 mb-3">
+                                    <label for="dias_gracia_corte" class="form-label">Días de gracia para el corte</label>
+                                    <input type="number" class="form-control" id="dias_gracia_corte" name="dias_gracia_corte"
+                                           value="<%= facturacion.dias_gracia_corte ?? 5 %>"
+                                           min="<%= limites.DIAS_GRACIA_CORTE_MIN %>" max="<%= limites.DIAS_GRACIA_CORTE_MAX %>" required>
+                                    <div class="form-text">Días después del vencimiento antes de entrar a la lista de <a href="/cortes">cortes</a>.</div>
+                                </div>
+                                <div class="col-md-6 col-lg-3 mb-3">
                                     <label for="prefijo_factura" class="form-label">Prefijo del recibo</label>
                                     <input type="text" class="form-control" id="prefijo_factura" name="prefijo_factura"
                                            value="<%= facturacion.prefijo_factura %>" maxlength="<%= limites.PREFIJO_MAX %>" required>

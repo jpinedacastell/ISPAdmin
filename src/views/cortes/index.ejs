@@ -1,0 +1,308 @@
+<%- include('../partials/header') %>
+
+<%
+    const lempiras = (n) => 'L ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fecha = (iso) => iso ? iso.slice(0, 10).split('-').reverse().join('/') : '';
+    const fechaHora = (iso) => iso ? new Date(iso).toLocaleString('es-HN', {
+        timeZone: 'America/Tegucigalpa', day: '2-digit', month: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit'
+    }) : '';
+    const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+    const whatsapp = (tel) => {
+        const numero = String(tel || '').replace(/\D/g, '');
+        if (!numero) return null;
+        return 'https://wa.me/' + (numero.length === 8 ? '504' + numero : numero);
+    };
+%>
+
+<style>
+    .cortes-tabs .nav-link { color: #495057; }
+    .cortes-tabs .nav-link.active { font-weight: 600; }
+    .cortes-vacio { padding: 2.5rem 1rem; text-align: center; color: #6c757d; }
+    .cortes-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+    .cortes-tabs .nav-link { white-space: nowrap; }
+    @media (max-width: 768px) {
+        .cortes-tabla .col-opcional { display: none; }
+        .cortes-valor { font-size: 1.15rem; }
+    }
+</style>
+
+<div class="main-content">
+    <div class="container-fluid px-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3 gap-2">
+            <div>
+                <h1 class="h3 mb-1">Cortes y reconexiones</h1>
+                <p class="text-muted mb-0">
+                    Un cliente entra a la lista de corte cuando su factura más vieja sin pagar lleva más de
+                    <strong><%= plural(diasGracia, 'día', 'días') %></strong> vencida.
+                    <a href="/configuracion?tab=facturacion" class="ms-1">Cambiar</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="card border-start border-danger border-4 h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Por cortar</div>
+                        <div class="h3 mb-0 cortes-valor"><%= plural(resumen.porCortar, 'cliente', 'clientes') %></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-start border-dark border-4 h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Deuda de los que están por cortar</div>
+                        <div class="h3 mb-0 cortes-valor"><%= lempiras(resumen.deudaPorCortar) %></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-start border-success border-4 h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Pagaron, falta reconectar</div>
+                        <div class="h3 mb-0 cortes-valor"><%= plural(resumen.porReconectar, 'cliente', 'clientes') %></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-start border-secondary border-4 h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Cortados que todavía deben</div>
+                        <div class="h3 mb-0 cortes-valor"><%= plural(resumen.cortados, 'cliente', 'clientes') %></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-white pb-0">
+                <ul class="nav nav-tabs card-header-tabs cortes-tabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-por-cortar" type="button">
+                            Por cortar <span class="badge bg-danger ms-1"><%= resumen.porCortar %></span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-por-reconectar" type="button">
+                            Por reconectar <span class="badge bg-success ms-1"><%= resumen.porReconectar %></span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-cortados" type="button">
+                            Cortados <span class="badge bg-secondary ms-1"><%= resumen.cortados %></span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-historial" type="button">
+                            Historial
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body p-0">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="tab-por-cortar" role="tabpanel">
+                        <% if (!porCortar.length) { %>
+                            <div class="cortes-vacio"><i class="fas fa-circle-check text-success fa-2x mb-2"></i><div>Ningún cliente pasa de los días de gracia.</div></div>
+                        <% } else { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 cortes-tabla">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Cliente</th>
+                                            <th class="col-opcional">Vencida desde</th>
+                                            <th class="text-end">Deuda vencida</th>
+                                            <th class="text-end"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% porCortar.forEach((c) => { %>
+                                            <tr>
+                                                <td>
+                                                    <a href="/clientes/<%= c.id %>" class="fw-semibold text-decoration-none"><%= c.nombre %> <%= c.apellido %></a>
+                                                    <% if (c.telefono) { %><div class="small text-muted text-nowrap"><%= c.telefono %></div><% } %>
+                                                    <div class="small text-danger d-md-none"><%= plural(c.dias_vencido, 'día', 'días') %> vencida</div>
+                                                </td>
+                                                <td class="col-opcional">
+                                                    <%= fecha(c.vencimiento_mas_antiguo) %>
+                                                    <div class="small text-danger"><%= plural(c.dias_vencido, 'día', 'días') %></div>
+                                                </td>
+                                                <td class="text-end text-nowrap">
+                                                    <%= lempiras(c.deuda_vencida) %>
+                                                    <div class="small text-muted"><%= plural(c.facturas_vencidas, 'factura', 'facturas') %></div>
+                                                </td>
+                                                <td class="text-end text-nowrap">
+                                                    <% if (whatsapp(c.telefono)) { %>
+                                                        <a href="<%= whatsapp(c.telefono) %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success col-opcional" title="Escribir por WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                                                    <% } %>
+                                                    <button type="button" class="btn btn-sm btn-danger btn-cambiar-servicio"
+                                                            data-accion="cortar" data-id="<%= c.id %>" data-nombre="<%= c.nombre %> <%= c.apellido %>"
+                                                            data-deuda="<%= lempiras(c.deuda_vencida) %>">
+                                                        <i class="fas fa-plug-circle-xmark"></i> Cortar
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-por-reconectar" role="tabpanel">
+                        <% if (!porReconectar.length) { %>
+                            <div class="cortes-vacio">No hay clientes cortados que ya estén al día.</div>
+                        <% } else { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 cortes-tabla">
+                                    <thead class="table-light">
+                                        <tr><th>Cliente</th><th>Cortado el</th><th class="text-end"></th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <% porReconectar.forEach((c) => { %>
+                                            <tr>
+                                                <td>
+                                                    <a href="/clientes/<%= c.id %>" class="fw-semibold text-decoration-none"><%= c.nombre %> <%= c.apellido %></a>
+                                                    <div class="small text-success">Ya no tiene facturas vencidas</div>
+                                                </td>
+                                                <td><%= fechaHora(c.fecha_corte) %></td>
+                                                <td class="text-end">
+                                                    <button type="button" class="btn btn-sm btn-success btn-cambiar-servicio"
+                                                            data-accion="reconectar" data-id="<%= c.id %>" data-nombre="<%= c.nombre %> <%= c.apellido %>">
+                                                        <i class="fas fa-plug-circle-check"></i> Reconectar
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-cortados" role="tabpanel">
+                        <% if (!cortados.length) { %>
+                            <div class="cortes-vacio">No hay clientes cortados con deuda.</div>
+                        <% } else { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 cortes-tabla">
+                                    <thead class="table-light">
+                                        <tr><th>Cliente</th><th>Cortado el</th><th class="text-end">Deuda vencida</th><th class="text-end"></th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <% cortados.forEach((c) => { %>
+                                            <tr>
+                                                <td>
+                                                    <a href="/clientes/<%= c.id %>" class="fw-semibold text-decoration-none"><%= c.nombre %> <%= c.apellido %></a>
+                                                    <% if (c.telefono) { %><div class="small text-muted"><%= c.telefono %></div><% } %>
+                                                </td>
+                                                <td><%= fechaHora(c.fecha_corte) %></td>
+                                                <td class="text-end"><%= lempiras(c.deuda_vencida) %></td>
+                                                <td class="text-end">
+                                                    <button type="button" class="btn btn-sm btn-outline-success btn-cambiar-servicio"
+                                                            data-accion="reconectar" data-id="<%= c.id %>" data-nombre="<%= c.nombre %> <%= c.apellido %>"
+                                                            data-deuda="<%= lempiras(c.deuda_vencida) %>">
+                                                        Reconectar
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-historial" role="tabpanel">
+                        <% if (!historial.length) { %>
+                            <div class="cortes-vacio">Todavía no se ha cortado ni reconectado a nadie.</div>
+                        <% } else { %>
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0 cortes-tabla">
+                                    <thead class="table-light">
+                                        <tr><th>Fecha</th><th>Cliente</th><th>Acción</th><th class="col-opcional">Motivo</th><th class="text-end col-opcional">Deuda</th><th class="col-opcional">Usuario</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <% historial.forEach((h) => { %>
+                                            <tr>
+                                                <td class="small"><%= fechaHora(h.fecha) %></td>
+                                                <td><a href="/clientes/<%= h.cliente_id %>" class="text-decoration-none"><%= h.nombre %> <%= h.apellido %></a></td>
+                                                <td>
+                                                    <% if (h.accion === 'corte') { %>
+                                                        <span class="badge bg-danger">Corte</span>
+                                                    <% } else { %>
+                                                        <span class="badge bg-success">Reconexión</span>
+                                                    <% } %>
+                                                </td>
+                                                <td class="small col-opcional"><%= h.motivo || '' %></td>
+                                                <td class="text-end small col-opcional"><%= lempiras(h.deuda) %></td>
+                                                <td class="small col-opcional"><%= h.usuario_nombre || '' %></td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-light border small mb-4">
+            <i class="fas fa-circle-info me-1"></i>
+            Marcar un corte aquí no apaga el internet del cliente: deja el registro para que el técnico lo haga en el equipo.
+            Cuando un cliente cortado paga todo lo vencido, pasa solo a la pestaña "Por reconectar".
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>
+
+<script>
+    document.querySelectorAll('.btn-cambiar-servicio').forEach((boton) => {
+        boton.addEventListener('click', async () => {
+            const { accion, id, nombre, deuda } = boton.dataset;
+            const cortar = accion === 'cortar';
+            const aviso = cortar
+                ? `Debe ${deuda} vencidos.`
+                : (deuda ? `Todavía debe ${deuda} vencidos.` : 'Ya pagó lo vencido.');
+
+            const { isConfirmed, value } = await Swal.fire({
+                title: cortar ? `¿Cortar el servicio de ${nombre}?` : `¿Reconectar a ${nombre}?`,
+                text: aviso,
+                input: 'text',
+                inputPlaceholder: cortar ? 'Motivo (opcional, por defecto "Falta de pago")' : 'Nota (opcional)',
+                inputAttributes: { maxlength: 255 },
+                showCancelButton: true,
+                confirmButtonText: cortar ? 'Cortar' : 'Reconectar',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: cortar ? '#dc3545' : '#198754'
+            });
+            if (!isConfirmed) return;
+
+            boton.disabled = true;
+            try {
+                const respuesta = await fetch(`/cortes/${id}/${accion}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: JSON.stringify({ motivo: value })
+                });
+                const resultado = await respuesta.json();
+                if (!respuesta.ok || !resultado.success) throw new Error(resultado.error || 'No se pudo guardar');
+                await Swal.fire({
+                    icon: 'success',
+                    title: cortar ? 'Servicio cortado' : 'Servicio reconectado',
+                    timer: 1400,
+                    showConfirmButton: false
+                });
+                location.reload();
+            } catch (error) {
+                boton.disabled = false;
+                Swal.fire({ icon: 'error', title: 'Error', text: error.message });
+            }
+        });
+    });
+</script>

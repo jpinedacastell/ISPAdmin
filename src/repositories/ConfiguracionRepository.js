@@ -58,19 +58,19 @@ class ConfiguracionRepository {
 
     async obtenerFacturacion() {
         const [filas] = await this.pool.query(
-            'SELECT id, dia_generacion, dias_vencimiento, prefijo_factura, ultimo_numero FROM config_facturacion ORDER BY id LIMIT 1'
+            'SELECT id, dia_generacion, dias_vencimiento, dias_gracia_corte, prefijo_factura, ultimo_numero FROM config_facturacion ORDER BY id LIMIT 1'
         );
         return /** @type {any[]} */ (filas)[0] ?? null;
     }
 
-    /** @param {{ diaGeneracion: number, diasVencimiento: number, prefijoFactura: string }} datos */
-    async guardarFacturacion({ diaGeneracion, diasVencimiento, prefijoFactura }) {
+    /** @param {{ diaGeneracion: number, diasVencimiento: number, diasGraciaCorte: number, prefijoFactura: string }} datos */
+    async guardarFacturacion({ diaGeneracion, diasVencimiento, diasGraciaCorte, prefijoFactura }) {
         const actual = await this.obtenerFacturacion();
         if (!actual) throw new Error('No existe la configuración de facturación');
 
         await this.pool.query(
-            'UPDATE config_facturacion SET dia_generacion = ?, dias_vencimiento = ?, prefijo_factura = ? WHERE id = ?',
-            [diaGeneracion, diasVencimiento, prefijoFactura, actual.id]
+            'UPDATE config_facturacion SET dia_generacion = ?, dias_vencimiento = ?, dias_gracia_corte = ?, prefijo_factura = ? WHERE id = ?',
+            [diaGeneracion, diasVencimiento, diasGraciaCorte, prefijoFactura, actual.id]
         );
     }
 }
