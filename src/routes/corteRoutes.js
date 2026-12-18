@@ -5,8 +5,15 @@ const { ErrorCorte } = require('../services/cortes/CorteService');
 
 const router = express.Router();
 
+// La función se activa en Configuración > Facturación; apagada no se corta a nadie
+const cortesHabilitados = (res) => Boolean(res.locals.sistema && res.locals.sistema.cortesHabilitados);
+const MENSAJE_DESACTIVADO = 'La función de cortes está desactivada. Se activa en Configuración > Facturación.';
+
 // Lista de clientes por cortar, por reconectar y ya cortados
 router.get('/', verifyToken, async (req, res) => {
+    if (!cortesHabilitados(res)) {
+        return res.render('cortes/desactivado', { title: 'Cortes y reconexiones', currentPage: 'cortes' });
+    }
     try {
         const datos = await corteService.listaDeCortes();
         res.render('cortes/index', { title: 'Cortes y reconexiones', currentPage: 'cortes', ...datos });
@@ -23,6 +30,7 @@ const idValido = (valor) => {
 };
 
 const responderCambio = (accion) => async (req, res) => {
+    if (!cortesHabilitados(res)) return res.status(403).json({ success: false, error: MENSAJE_DESACTIVADO });
     const id = idValido(req.params.clienteId);
     if (!id) return res.status(400).json({ success: false, error: 'Cliente no válido' });
     try {

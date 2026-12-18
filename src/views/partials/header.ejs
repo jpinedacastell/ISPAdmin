@@ -141,12 +141,14 @@
                             <span>Riesgo de atraso</span>
                         </a>
                     </li>
+                    <% if (typeof sistema !== 'undefined' && sistema.cortesHabilitados) { %>
                     <li class="nav-item">
                         <a class="nav-link <%= currentPage === 'cortes' ? 'active' : '' %>" href="/cortes">
                             <i class="fas fa-plug-circle-xmark"></i>
                             <span>Cortes</span>
                         </a>
                     </li>
+                    <% } %>
                 </ul>
             </div>
         </nav>

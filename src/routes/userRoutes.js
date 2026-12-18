@@ -98,6 +98,19 @@ Object.entries(SECCIONES_CONFIGURACION).forEach(([seccion, { normalizar, validar
     });
 });
 
+// Interruptor de la función de cortes y reconexiones
+router.post('/configuracion/cortes', verifyToken, async (req, res) => {
+    const habilitados = req.body?.cortes_habilitados === 'on';
+    try {
+        await configuracionService.guardarCortesHabilitados(habilitados);
+        req.flash('success_msg', habilitados ? 'La función de cortes quedó activada.' : 'La función de cortes quedó desactivada.');
+    } catch (error) {
+        console.error('Error al guardar el interruptor de cortes:', error);
+        req.flash('error_msg', 'No se pudo guardar la configuración.');
+    }
+    res.redirect('/configuracion?tab=facturacion');
+});
+
 // Logo
 const CARPETA_LOGOS = path.join(__dirname, '../../public/img/uploads');
 const URL_LOGOS = '/img/uploads/';
