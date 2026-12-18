@@ -1,0 +1,217 @@
+<%- include('../partials/header') %>
+
+<%
+    const hora = (fecha) => fecha.toLocaleTimeString('es-HN', { timeZone: 'America/Tegucigalpa', hour: '2-digit', minute: '2-digit' });
+%>
+
+<style>
+    .mk-resumen .card { border: 0; }
+    .mk-resumen .valor { font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+    .mk-tabla td, .mk-tabla th { vertical-align: middle; white-space: nowrap; }
+    .mk-sin-cola { max-height: 520px; overflow-y: auto; }
+    @media (max-width: 768px) {
+        .mk-resumen .valor { font-size: 1.25rem; }
+        .mk-tabla .col-opcional { display: none; }
+        .mk-tabla td, .mk-tabla th { white-space: normal; }
+    }
+</style>
+
+<div class="main-content">
+    <div class="container-fluid px-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3 gap-2">
+            <div>
+                <h1 class="h3 mb-1">MikroTik</h1>
+                <p class="text-muted mb-0">
+                    <% if (!problema && router) { %><%= router.nombre %> · RouterOS <%= router.version %> · encendido <%= router.uptime %><% } %>
+                    <% if (!problema) { %><span class="d-block small">Última lectura: <%= hora(leidoEn) %></span><% } %>
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/mikrotik?actualizar=1" class="btn btn-outline-secondary"><i class="fas fa-rotate me-1"></i>Actualizar</a>
+                <% if (!problema && colas.some((c) => c.sugerido)) { %>
+                    <button type="button" class="btn btn-primary" id="btnUnirSugeridos">
+                        <i class="fas fa-wand-magic-sparkles me-1"></i>Unir sugeridos (<%= colas.filter((c) => c.sugerido).length %>)
+                    </button>
+                <% } %>
+            </div>
+        </div>
+
+        <% if (problema) { %>
+            <div class="alert alert-warning"><i class="fas fa-triangle-exclamation me-2"></i><%= problema %></div>
+        <% } else { %>
+
+        <div class="row g-3 mb-3 mk-resumen">
+            <% [
+                ['Colas', resumen.colas, 'text-dark'],
+                ['Con cliente', resumen.conCliente, 'text-success'],
+                ['Sin cliente', resumen.sinCliente, 'text-warning'],
+                ['Clientes sin cola', resumen.clientesSinCola, 'text-danger'],
+                ['En lista morosos', morosos === null ? '—' : morosos, 'text-secondary']
+            ].forEach(([texto, valor, clase]) => { %>
+                <div class="col-6 col-md">
+                    <div class="card shadow-sm h-100"><div class="card-body py-2">
+                        <div class="small text-muted"><%= texto %></div>
+                        <div class="valor <%= clase %>"><%= valor %></div>
+                    </div></div>
+                </div>
+            <% }) %>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-xl-9">
+                <div class="card shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm mb-0 mk-tabla">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Cola</th>
+                                    <th>IP</th>
+                                    <th class="col-opcional">Bajada / subida</th>
+                                    <th>Cliente</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (!colas.length) { %>
+                                    <tr><td colspan="4" class="text-center text-muted py-4">El MikroTik no tiene colas simples.</td></tr>
+                                <% } %>
+                                <% colas.forEach((c) => { %>
+                                    <tr class="<%= c.deshabilitada ? 'text-muted' : '' %>">
+                                        <td>
+                                            <span class="fw-semibold"><%= c.nombre %></span>
+                                            <% if (c.deshabilitada) { %><span class="badge bg-secondary ms-1">Deshabilitada</span><% } %>
+                                            <% if (c.comentario) { %><div class="small text-muted"><%= c.comentario %></div><% } %>
+                                        </td>
+                                        <td class="<%= c.ipRepetida ? 'text-danger fw-semibold' : '' %>">
+                                            <%= c.ip || '—' %>
+                                            <% if (c.ipRepetida) { %><div class="small">Repetida</div><% } %>
+                                        </td>
+                                        <td class="col-opcional small"><%= c.bajada %> / <%= c.subida %></td>
+                                        <td>
+                                            <% if (c.cliente) { %>
+                                                <a href="/clientes/<%= c.cliente.id %>"><%= c.cliente.nombre %></a>
+                                                <button type="button" class="btn btn-link btn-sm text-muted p-0 ms-1 btn-quitar"
+                                                        data-cliente="<%= c.cliente.id %>" title="Quitar la IP del cliente"><i class="fas fa-xmark"></i></button>
+                                            <% } else if (c.ipValida) { %>
+                                                <button type="button" class="btn btn-sm btn-outline-primary py-0 btn-unir"
+                                                        data-ip="<%= c.ip %>" data-cola="<%= c.nombre %>"
+                                                        data-sugerido="<%= c.sugerido ? c.sugerido.id : '' %>">
+                                                    <i class="fas fa-link"></i><span class="d-none d-md-inline ms-1">Unir</span>
+                                                </button>
+                                                <% if (c.sugerido) { %><span class="small text-muted ms-1">¿<%= c.sugerido.nombre %> <%= c.sugerido.apellido %>?</span><% } %>
+                                            <% } else { %>
+                                                <span class="small text-muted">Fuera de la red</span>
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer bg-white small text-muted">
+                        La cola y el cliente se unen por la IP. Unir solo guarda la IP en ISPAdmin; no cambia nada en el MikroTik.
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white">
+                        <strong>Clientes activos sin cola</strong>
+                        <span class="badge bg-secondary ms-1"><%= clientesSinCola.length %></span>
+                    </div>
+                    <% if (!clientesSinCola.length) { %>
+                        <div class="card-body small text-muted">Todos los clientes activos tienen su cola.</div>
+                    <% } else { %>
+                        <div class="list-group list-group-flush mk-sin-cola">
+                            <% clientesSinCola.forEach((c) => { %>
+                                <a href="/clientes/<%= c.id %>" class="list-group-item list-group-item-action small">
+                                    <%= c.nombre %>
+                                    <span class="d-block text-muted"><%= c.ip ? 'IP ' + c.ip + ' sin cola' : 'Sin IP guardada' %></span>
+                                </a>
+                            <% }) %>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <script id="datosMikrotik" type="application/json"><%- JSON.stringify({
+            clientes: clientesParaUnir,
+            sugeridos: colas.filter((c) => c.sugerido).map((c) => ({ ip: c.ip, cola: c.nombre, clienteId: c.sugerido.id, cliente: c.sugerido.nombre + ' ' + c.sugerido.apellido }))
+        }).replace(/</g, '\\u003c') %></script>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>
+
+<% if (!problema) { %>
+<script>
+    (() => {
+        const { clientes, sugeridos } = JSON.parse(document.getElementById('datosMikrotik').textContent);
+        const csrf = document.querySelector('meta[name="csrf-token"]').content;
+        const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const enviar = async (url, cuerpo) => {
+            const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'CSRF-Token': csrf }, body: JSON.stringify(cuerpo || {}) });
+            const datos = await r.json().catch(() => ({}));
+            if (!r.ok || !datos.success) throw new Error(datos.error || 'No se pudo completar');
+            return datos;
+        };
+
+        document.querySelectorAll('.btn-unir').forEach((boton) => {
+            boton.addEventListener('click', async () => {
+                const opciones = clientes.map((c) => `<option value="${c.id}" ${String(c.id) === boton.dataset.sugerido ? 'selected' : ''}>${escapar(c.nombre)}${c.ip ? ' (' + escapar(c.ip) + ')' : ''}</option>`).join('');
+                const { isConfirmed, value } = await Swal.fire({
+                    title: 'Unir cola con cliente',
+                    html: `<p class="small text-muted mb-2">${escapar(boton.dataset.cola)} · ${escapar(boton.dataset.ip)}</p>
+                           <select id="swalCliente" class="form-select"><option value="">Elija el cliente…</option>${opciones}</select>`,
+                    showCancelButton: true, confirmButtonText: 'Unir', cancelButtonText: 'Cancelar',
+                    preConfirm: () => document.getElementById('swalCliente').value || Swal.showValidationMessage('Elija el cliente')
+                });
+                if (!isConfirmed) return;
+                try {
+                    await enviar(`/mikrotik/clientes/${value}/ip`, { ip: boton.dataset.ip });
+                    location.reload();
+                } catch (error) {
+                    Swal.fire({ icon: 'error', title: 'No se pudo unir', text: error.message });
+                }
+            });
+        });
+
+        document.querySelectorAll('.btn-quitar').forEach((boton) => {
+            boton.addEventListener('click', async () => {
+                const { isConfirmed } = await Swal.fire({
+                    icon: 'question', title: '¿Quitar la IP del cliente?', text: 'Solo se borra en ISPAdmin; la cola sigue igual en el MikroTik.',
+                    showCancelButton: true, confirmButtonText: 'Sí, quitar', cancelButtonText: 'Cancelar'
+                });
+                if (!isConfirmed) return;
+                try {
+                    await enviar(`/mikrotik/clientes/${boton.dataset.cliente}/quitar-ip`);
+                    location.reload();
+                } catch (error) {
+                    Swal.fire({ icon: 'error', title: 'No se pudo', text: error.message });
+                }
+            });
+        });
+
+        document.getElementById('btnUnirSugeridos')?.addEventListener('click', async () => {
+            const lista = sugeridos.map((s) => `<li>${escapar(s.cola)} → <strong>${escapar(s.cliente)}</strong> (${escapar(s.ip)})</li>`).join('');
+            const { isConfirmed } = await Swal.fire({
+                title: 'Unir las sugerencias',
+                html: `<p class="small text-muted">Revise que cada cola vaya con el cliente correcto.</p><ul class="text-start small" style="max-height:300px;overflow:auto">${lista}</ul>`,
+                showCancelButton: true, confirmButtonText: 'Unir todas', cancelButtonText: 'Cancelar', width: 600
+            });
+            if (!isConfirmed) return;
+            const fallos = [];
+            for (const s of sugeridos) {
+                try { await enviar(`/mikrotik/clientes/${s.clienteId}/ip`, { ip: s.ip }); } catch (error) { fallos.push(`${s.cliente}: ${error.message}`); }
+            }
+            await Swal.fire({
+                icon: fallos.length ? 'warning' : 'success',
+                title: fallos.length ? `Se unieron ${sugeridos.length - fallos.length} de ${sugeridos.length}` : 'Listo',
+                html: fallos.map(escapar).join('<br>')
+            });
+            location.reload();
+        });
+    })();
+</script>
+<% } %>

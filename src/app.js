@@ -36,6 +36,7 @@ const contabilidadRoutes = require('./routes/contabilidadRoutes');
 const userRoutes = require('./routes/userRoutes');
 const mapaRoutes = require('./routes/mapaRoutes');
 const oltRoutes = require('./routes/oltRoutes');
+const mikrotikRoutes = require('./routes/mikrotikRoutes');
 const healthRoutes = require('./routes/healthRoutes');
 const riesgoRoutes = require('./routes/riesgoRoutes');
 const corteRoutes = require('./routes/corteRoutes');
@@ -140,6 +141,7 @@ app.use('/dashboard', dashboardRoutes);
 app.use('/clientes', clienteRoutes);
 app.use('/mapa', mapaRoutes);
 app.use('/olt', oltRoutes);
+app.use('/mikrotik', mikrotikRoutes);
 app.use('/planes', planRoutes);
 app.use('/facturacion', facturacionRoutes);
 app.use('/pagos', pagosRoutes);
@@ -184,6 +186,8 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en el puerto ${PORT}`);
   iniciarRevisionFacturasVencidas();
+  // Lectura de la OLT en segundo plano para que /olt abra rápido
+  require('./services/olt').mantenerActualizado();
 });
 
 // Manejador de error 404
