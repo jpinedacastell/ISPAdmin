@@ -1,5 +1,8 @@
 // @ts-check
-const { RANGOS, rangoValido, armarMediciones, prepararSerie, prepararConsumo, resumirGraficas } = require('../../domain/mediciones/mediciones');
+const {
+    RANGOS, rangoValido, armarMediciones, prepararSerie, prepararConsumo, resumirGraficas,
+    inicioDelMes, calcularDisponibilidad, prepararRed
+} = require('../../domain/mediciones/mediciones');
 
 class ErrorMedicionServicio extends Error {
     /** @param {string} mensaje @param {number} estado */
@@ -18,9 +21,11 @@ class MedicionService {
     /**
      * @param {{ medicionRepository: import('../../repositories/MedicionRepository').MedicionRepository,
      *           oltService: any, mikrotik: any, enModoDemo: () => boolean,
-     *           ejecutarComo: (demo: boolean, fn: () => Promise<any>) => Promise<any>, ahora?: () => Date }} deps
+     *           ejecutarComo: (demo: boolean, fn: () => Promise<any>) => Promise<any>,
+     *           capacidadEnlace?: () => Promise<number | null>, ahora?: () => Date }} deps
      */
-    constructor({ medicionRepository, oltService, mikrotik, enModoDemo, ejecutarComo, ahora = () => new Date() }) {
+    constructor({ medicionRepository, oltService, mikrotik, enModoDemo, ejecutarComo, capacidadEnlace = async () => null, ahora = () => new Date() }) {
+        this.capacidadEnlace = capacidadEnlace;
         this.repo = medicionRepository;
         this.oltService = oltService;
         this.mikrotik = mikrotik;
@@ -97,6 +102,30 @@ class MedicionService {
     }
 
     /**
+     * Tráfico total de la red (suma de todos los clientes) para el dashboard.
+     * @param {unknown} rangoPedido
+     */
+    async red(rangoPedido) {
+        if (this.enModoDemo()) throw new ErrorMedicionServicio('El tráfico de la red no está disponible en la cuenta demo.', 403);
+        const rango = rangoValido(rangoPedido);
+        const { horas, segundosPorPunto } = RANGOS[rango];
+        const hasta = this.ahora();
+        const desde = new Date(hasta.getTime() - horas * 60 * 60 * 1000);
+        const [puntos, capacidadMbps, clientes] = await Promise.all([
+            this.repo.traficoRed(desde, segundosPorPunto),
+            this.capacidadEnlace(),
+            this.repo.clientesEnUltimaMedicion()
+        ]);
+        return {
+            rango,
+            hayDatos: puntos.length > 0,
+            capacidadMbps,
+            clientes,
+            ...prepararRed(puntos, { desde, hasta, segundosPorPunto }, capacidadMbps)
+        };
+    }
+
+    /**
      * Datos para las gráficas de la ficha del cliente.
      * @param {number} clienteId @param {unknown} rangoPedido
      */
@@ -106,10 +135,13 @@ class MedicionService {
         const { horas, segundosPorPunto } = RANGOS[rango];
         const hasta = this.ahora();
         const desde = new Date(hasta.getTime() - horas * 60 * 60 * 1000);
-        const [puntos, dias, plan] = await Promise.all([
+        const mes = inicioDelMes(hasta);
+        const [puntos, dias, plan, estados, estadosMes] = await Promise.all([
             this.repo.serie(clienteId, desde, segundosPorPunto),
             this.repo.consumoPorDia(clienteId, desde),
-            this.repo.planDeCliente(clienteId)
+            this.repo.planDeCliente(clienteId),
+            this.repo.estadosOnu(clienteId, desde),
+            this.repo.estadosOnu(clienteId, mes)
         ]);
         const serie = prepararSerie(puntos, { desde, hasta, segundosPorPunto });
         const consumo = prepararConsumo(dias);
@@ -120,6 +152,10 @@ class MedicionService {
             serie,
             consumo,
             resumen: resumirGraficas(serie, consumo),
+            disponibilidad: {
+                rango: calcularDisponibilidad(estados),
+                mes: { desde: mes.toISOString(), ...calcularDisponibilidad(estadosMes) }
+            },
             plan: plan ? {
                 bajadaMbps: Number(plan.velocidad_descarga) || null,
                 subidaMbps: Number(plan.velocidad_subida) || null

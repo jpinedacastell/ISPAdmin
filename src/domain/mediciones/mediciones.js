@@ -181,7 +181,91 @@ function resumirGraficas(serie, consumo) {
     };
 }
 
+const HORAS_HONDURAS = 6;
+const SEGUNDOS_POR_MEDICION = 5 * 60;
+
+/** Primer momento del mes actual en hora de Honduras (UTC-6). @param {Date} ahora */
+function inicioDelMes(ahora) {
+    const local = new Date(ahora.getTime() - HORAS_HONDURAS * 3600 * 1000);
+    return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1, HORAS_HONDURAS));
+}
+
+/**
+ * Porcentaje del tiempo medido que la ONU estuvo en línea y sus caídas.
+ * Una caída son mediciones seguidas con la ONU apagada.
+ * @param {{ medido_en: Date | string, en_linea: number | boolean }[]} muestras ordenadas por fecha
+ */
+function calcularDisponibilidad(muestras) {
+    const enLinea = muestras.filter((m) => Number(m.en_linea) === 1).length;
+    /** @type {{ desde: string, hasta: string | null, minutos: number }[]} */
+    const caidas = [];
+    /** @type {Date | null} */
+    let inicio = null;
+    /** @type {Date | null} */
+    let ultimaApagada = null;
+    for (const m of muestras) {
+        const fecha = new Date(m.medido_en);
+        if (Number(m.en_linea) === 1) {
+            if (inicio) {
+                caidas.push({ desde: inicio.toISOString(), hasta: fecha.toISOString(), minutos: Math.round((fecha.getTime() - inicio.getTime()) / 60000) });
+                inicio = null;
+            }
+        } else {
+            if (!inicio) inicio = fecha;
+            ultimaApagada = fecha;
+        }
+    }
+    // Sigue apagada: se cuenta hasta la última medición más su intervalo
+    if (inicio && ultimaApagada) {
+        const minutos = Math.round((ultimaApagada.getTime() - inicio.getTime()) / 60000) + SEGUNDOS_POR_MEDICION / 60;
+        caidas.push({ desde: inicio.toISOString(), hasta: null, minutos });
+    }
+    return {
+        porcentaje: muestras.length ? redondear(enLinea / muestras.length * 100, 1) : null,
+        medidas: muestras.length,
+        minutosApagada: (muestras.length - enLinea) * SEGUNDOS_POR_MEDICION / 60,
+        caidas: caidas.reverse()
+    };
+}
+
+/**
+ * Tráfico total de la red (suma de todos los clientes) para la gráfica del dashboard.
+ * @param {any[]} puntos agrupados por la base de datos
+ * @param {{ desde: Date, hasta: Date, segundosPorPunto: number }} rango
+ * @param {number | null} capacidadMbps
+ */
+function prepararRed(puntos, { desde, hasta, segundosPorPunto }, capacidadMbps) {
+    const paso = segundosPorPunto * 1000;
+    const porInicio = new Map(puntos.map((p) => [new Date(p.desde).getTime(), p]));
+    const mbps = (/** @type {any} */ v) => (v === null || v === undefined ? null : redondear(Number(v) / 1e6));
+    const serie = [];
+    for (let t = Math.floor(desde.getTime() / paso) * paso; t <= hasta.getTime(); t += paso) {
+        const p = porInicio.get(t) || {};
+        serie.push({
+            fecha: new Date(t).toISOString(),
+            bajadaMbps: mbps(p.bps_bajada),
+            subidaMbps: mbps(p.bps_subida),
+            picoBajadaMbps: mbps(p.pico_bajada)
+        });
+    }
+    const conDatos = serie.filter((p) => p.picoBajadaMbps !== null);
+    const pico = conDatos.reduce((mayor, p) => (!mayor || /** @type {number} */ (p.picoBajadaMbps) > /** @type {number} */ (mayor.picoBajadaMbps) ? p : mayor), /** @type {any} */ (null));
+    const bajada = estadisticas(serie.map((p) => p.bajadaMbps));
+    const subida = estadisticas(serie.map((p) => p.subidaMbps));
+    return {
+        serie,
+        resumen: pico ? {
+            picoMbps: pico.picoBajadaMbps,
+            picoFecha: pico.fecha,
+            promedioBajadaMbps: bajada?.promedio ?? null,
+            promedioSubidaMbps: subida?.promedio ?? null,
+            usoPico: capacidadMbps ? Math.round(pico.picoBajadaMbps / capacidadMbps * 100) : null
+        } : null
+    };
+}
+
 module.exports = {
     RANGOS, MAX_SEGUNDOS_ENTRE_MEDICIONES, rangoValido, bytesDeCola, diferenciaContador,
-    armarMediciones, prepararSerie, prepararConsumo, estadisticas, resumirGraficas
+    armarMediciones, prepararSerie, prepararConsumo, estadisticas, resumirGraficas,
+    inicioDelMes, calcularDisponibilidad, prepararRed
 };

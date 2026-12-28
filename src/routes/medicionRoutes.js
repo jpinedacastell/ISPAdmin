@@ -23,4 +23,15 @@ router.get('/clientes/:id', bloquearEnDemo(), async (req, res) => {
     }
 });
 
+// Tráfico total de la red para el dashboard
+router.get('/red', bloquearEnDemo(), async (req, res) => {
+    try {
+        res.json({ success: true, ...(await medicionService.red(req.query.rango)) });
+    } catch (error) {
+        if (error instanceof ErrorMedicionServicio) return res.status(error.estado).json({ success: false, error: error.message });
+        console.error('Error al leer el tráfico de la red:', error);
+        res.status(500).json({ success: false, error: 'No se pudo leer el tráfico de la red' });
+    }
+});
+
 module.exports = router;

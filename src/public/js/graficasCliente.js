@@ -10,6 +10,8 @@
     const total = document.getElementById('totalConsumo');
     const resumenSenal = document.getElementById('resumenSenal');
     const resumenVelocidad = document.getElementById('resumenVelocidad');
+    const disponibilidad = document.getElementById('disponibilidadCliente');
+    const NOMBRE_RANGO = { '24h': 'las últimas 24 horas', '7d': 'los últimos 7 días', '30d': 'los últimos 30 días' };
     const ZONA = 'America/Tegucigalpa';
     const COLOR = { bajada: '#257de0', subida: '#f47230', referencia: '#8a8a8a', mala: '#b3261e', texto: '#666666', reja: '#e9ecef' };
     const graficas = {};
@@ -31,8 +33,47 @@
     const numero = (valor, decimales = 2) => Number(valor).toLocaleString('es-HN', { maximumFractionDigits: decimales });
     const tamano = (gb) => (gb >= 1 ? `${numero(gb)} GB` : `${numero(gb * 1000, 0)} MB`);
 
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const duracion = (minutos) => {
+        const d = Math.floor(minutos / 1440);
+        const h = Math.floor((minutos % 1440) / 60);
+        const m = Math.round(minutos % 60);
+        if (d) return `${d} d ${h} h`;
+        if (h) return `${h} h ${m} min`;
+        return `${m} min`;
+    };
+    const claseDisponibilidad = (p) => (p >= 99 ? 'text-success' : p >= 95 ? 'text-warning' : 'text-danger');
+
+    const mostrarDisponibilidad = ({ rango: r, mes }, rango) => {
+        if (!r.medidas && !mes.medidas) {
+            disponibilidad.innerHTML = '<span class="text-muted">Sin datos de la ONU. ¿Tiene una ONU vinculada?</span>';
+            return;
+        }
+        const numeroGrande = (d, texto) => (d.medidas
+            ? `<div><span class="fs-4 fw-semibold ${claseDisponibilidad(d.porcentaje)}">${numero(d.porcentaje, 1)} %</span>
+                 <div class="text-muted">${texto}</div></div>`
+            : '');
+        const MAX = 5;
+        const caidas = r.caidas.slice(0, MAX).map((c) => `
+            <li class="d-flex justify-content-between gap-2 border-bottom py-1">
+                <span>${escapar(fecha(c.desde, formatoCompleto))} → ${c.hasta ? escapar(fecha(c.hasta, formatoCompleto)) : '<span class="badge bg-danger">sigue apagada</span>'}</span>
+                <span class="text-nowrap fw-semibold">${duracion(c.minutos)}</span>
+            </li>`).join('');
+        disponibilidad.innerHTML = `
+            <div class="d-flex flex-wrap gap-4 mb-2">
+                ${numeroGrande(r, `en ${NOMBRE_RANGO[rango]}`)}
+                ${numeroGrande(mes, 'en lo que va del mes')}
+            </div>
+            ${r.caidas.length
+                ? `<div class="text-muted mb-1">${r.caidas.length === 1 ? '1 caída' : `${r.caidas.length} caídas`}, ${duracion(r.minutosApagada)} en total:</div>
+                   <ul class="list-unstyled mb-0">${caidas}</ul>
+                   ${r.caidas.length > MAX ? `<div class="text-muted mt-1">y ${r.caidas.length - MAX} más</div>` : ''}`
+                : (r.medidas ? '<div class="text-muted">Sin caídas en este rango.</div>' : '')}
+            <div class="text-muted mt-1">Se calcula con las mediciones de cada 5 minutos; si el servidor no midió, ese tiempo no cuenta.</div>`;
+    };
+
     const ejes = (sufijo, extra = {}, ejeX = {}) => ({
-        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8, ...ejeX } },
+        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: Math.max(3, Math.min(8, Math.floor(panel.clientWidth / 90))), ...ejeX } },
         y: { grid: { color: COLOR.reja }, border: { display: false }, ticks: { callback: (v) => `${numero(v, 1)} ${sufijo}` }, ...extra }
     });
     const opcionesBase = (sufijo, ejesExtra, { ejeX, titulo, cuadros = false } = {}) => ({
@@ -88,6 +129,7 @@
 
     const mostrar = (datos) => {
         const { serie, consumo, plan, rango } = datos;
+        if (datos.disponibilidad) mostrarDisponibilidad(datos.disponibilidad, rango);
         const etiquetas = serie.map((p) => p.fecha);
         // Con 7 o 30 días se muestra cada día una sola vez en el eje,
         // saltando días si no caben (en el celular)
@@ -99,8 +141,10 @@
             callback(valor, i) {
                 if (rango === '24h') return fecha(etiquetas[i], formatoEje[rango]);
                 const caben = Math.max(2, Math.floor(this.chart.width / 70));
-                const salto = Math.ceil(inicioDeDia.length / caben);
-                const posicion = inicioDeDia.indexOf(i);
+                // El primer día suele empezar a medias: si su etiqueta queda pegada a la siguiente, se omite
+                const dias = inicioDeDia[1] !== undefined && inicioDeDia[1] < etiquetas.length / caben / 2 ? inicioDeDia.slice(1) : inicioDeDia;
+                const salto = Math.ceil(dias.length / caben);
+                const posicion = dias.indexOf(i);
                 return posicion >= 0 && posicion % salto === 0 ? fecha(etiquetas[i], formatoEje[rango]) : null;
             }
         };
