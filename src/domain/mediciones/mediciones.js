@@ -9,6 +9,9 @@ const RANGOS = {
     '30d': { horas: 30 * 24, segundosPorPunto: 4 * 60 * 60 }
 };
 
+// 1 Mbps durante 24 horas: 86400 s × 1 000 000 bits / 8 = 10.8 GB
+const GB_POR_DIA_POR_MBPS = 86400 / 8 / 1000;
+
 // Si entre dos mediciones pasa más que esto, no se calcula la velocidad
 const MAX_SEGUNDOS_ENTRE_MEDICIONES = 30 * 60;
 
@@ -143,7 +146,42 @@ function prepararConsumo(dias) {
     return { dias: lista, total: { bajadaGb: redondear(total.bajadaGb, 3), subidaGb: redondear(total.subidaGb, 3) } };
 }
 
+/** Promedio, mínimo y máximo de los valores que no son null. @param {(number | null)[]} valores */
+function estadisticas(valores, decimales = 2) {
+    const datos = /** @type {number[]} */ (valores.filter((v) => v !== null && Number.isFinite(v)));
+    if (!datos.length) return null;
+    return {
+        promedio: redondear(datos.reduce((a, b) => a + b, 0) / datos.length, decimales),
+        minimo: redondear(Math.min(...datos), decimales),
+        maximo: redondear(Math.max(...datos), decimales)
+    };
+}
+
+/**
+ * Resumen que va arriba de cada gráfica.
+ * @param {ReturnType<typeof prepararSerie>} serie
+ * @param {ReturnType<typeof prepararConsumo>} consumo
+ */
+function resumirGraficas(serie, consumo) {
+    const bajada = estadisticas(serie.map((p) => p.bajadaMbps), 6);
+    const subida = estadisticas(serie.map((p) => p.subidaMbps), 6);
+    const enDosDecimales = (/** @type {any} */ e) => e && ({
+        promedio: redondear(e.promedio), minimo: redondear(e.minimo), maximo: redondear(e.maximo)
+    });
+    return {
+        senal: estadisticas(serie.map((p) => p.rx)),
+        bajada: enDosDecimales(bajada),
+        subida: enDosDecimales(subida),
+        // Se calcula con la velocidad promedio del tiempo medido, así los días
+        // a medias (hoy o el primer día) no bajan el promedio
+        consumoDiario: bajada && consumo.dias.length ? {
+            bajadaGb: redondear(bajada.promedio * GB_POR_DIA_POR_MBPS, 3),
+            subidaGb: redondear((subida?.promedio || 0) * GB_POR_DIA_POR_MBPS, 3)
+        } : null
+    };
+}
+
 module.exports = {
     RANGOS, MAX_SEGUNDOS_ENTRE_MEDICIONES, rangoValido, bytesDeCola, diferenciaContador,
-    armarMediciones, prepararSerie, prepararConsumo
+    armarMediciones, prepararSerie, prepararConsumo, estadisticas, resumirGraficas
 };

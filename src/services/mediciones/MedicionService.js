@@ -1,5 +1,5 @@
 // @ts-check
-const { RANGOS, rangoValido, armarMediciones, prepararSerie, prepararConsumo } = require('../../domain/mediciones/mediciones');
+const { RANGOS, rangoValido, armarMediciones, prepararSerie, prepararConsumo, resumirGraficas } = require('../../domain/mediciones/mediciones');
 
 class ErrorMedicionServicio extends Error {
     /** @param {string} mensaje @param {number} estado */
@@ -111,12 +111,15 @@ class MedicionService {
             this.repo.consumoPorDia(clienteId, desde),
             this.repo.planDeCliente(clienteId)
         ]);
+        const serie = prepararSerie(puntos, { desde, hasta, segundosPorPunto });
+        const consumo = prepararConsumo(dias);
         return {
             rango,
             segundosPorPunto,
             hayDatos: puntos.length > 0,
-            serie: prepararSerie(puntos, { desde, hasta, segundosPorPunto }),
-            consumo: prepararConsumo(dias),
+            serie,
+            consumo,
+            resumen: resumirGraficas(serie, consumo),
             plan: plan ? {
                 bajadaMbps: Number(plan.velocidad_descarga) || null,
                 subidaMbps: Number(plan.velocidad_subida) || null

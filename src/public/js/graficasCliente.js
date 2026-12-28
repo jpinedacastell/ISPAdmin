@@ -8,6 +8,8 @@
     const aviso = document.getElementById('avisoGraficas');
     const caja = document.getElementById('cajaGraficas');
     const total = document.getElementById('totalConsumo');
+    const resumenSenal = document.getElementById('resumenSenal');
+    const resumenVelocidad = document.getElementById('resumenVelocidad');
     const ZONA = 'America/Tegucigalpa';
     const COLOR = { bajada: '#257de0', subida: '#f47230', referencia: '#8a8a8a', mala: '#b3261e', texto: '#666666', reja: '#e9ecef' };
     const graficas = {};
@@ -147,8 +149,17 @@
             options: opcionesBase('GB', { beginAtZero: true }, { cuadros: true })
         });
         marcarVacia('graficaConsumo', !consumo.dias.length, 'Sin consumo registrado en este rango.');
-        total.textContent = consumo.dias.length
+        const { senal, bajada: vBajada, subida: vSubida, consumoDiario } = datos.resumen || {};
+        resumenSenal.textContent = senal
+            ? `Promedio ${numero(senal.promedio)} dBm · peor ${numero(senal.minimo)} · mejor ${numero(senal.maximo)}`
+            : '';
+        resumenVelocidad.textContent = vBajada
+            ? `Bajada: promedio ${numero(vBajada.promedio)} Mbps, máximo ${numero(vBajada.maximo)}`
+                + (vSubida ? ` · Subida: promedio ${numero(vSubida.promedio)} Mbps, máximo ${numero(vSubida.maximo)}` : '')
+            : '';
+        total.textContent = consumoDiario
             ? `Total: ${tamano(consumo.total.bajadaGb)} de bajada · ${tamano(consumo.total.subidaGb)} de subida`
+                + ` · Promedio por día: ${tamano(consumoDiario.bajadaGb)} de bajada · ${tamano(consumoDiario.subidaGb)} de subida`
             : '';
     };
 
