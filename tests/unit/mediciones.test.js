@@ -111,6 +111,36 @@ describe('mediciones: series para las gráficas', () => {
     });
 });
 
+describe('mediciones: resumen de las gráficas', () => {
+    it('saca promedio, mínimo y máximo sin contar los huecos', () => {
+        assert.deepEqual(m.estadisticas([1, null, 2, 6]), { promedio: 3, minimo: 1, maximo: 6 });
+        assert.equal(m.estadisticas([null, null]), null);
+        assert.equal(m.estadisticas([]), null);
+    });
+
+    it('resume la señal, la velocidad y el consumo por día', () => {
+        const serie = [
+            { fecha: 'a', rx: -24, bajadaMbps: 2, subidaMbps: 0.2 },
+            { fecha: 'b', rx: null, bajadaMbps: null, subidaMbps: null },
+            { fecha: 'c', rx: -25, bajadaMbps: 6, subidaMbps: 0.4 }
+        ];
+        const consumo = m.prepararConsumo([
+            { dia: '2026-12-26', bytes_bajada: 4e9, bytes_subida: 2e8 },
+            { dia: '2026-12-27', bytes_bajada: 7e9, bytes_subida: 4e8 }
+        ]);
+        const r = m.resumirGraficas(serie, consumo);
+        assert.deepEqual(r.senal, { promedio: -24.5, minimo: -25, maximo: -24 });
+        assert.deepEqual(r.bajada, { promedio: 4, minimo: 2, maximo: 6 });
+        assert.deepEqual(r.subida, { promedio: 0.3, minimo: 0.2, maximo: 0.4 });
+        assert.deepEqual(r.consumoDiario, { bajadaGb: 43.2, subidaGb: 3.24 }, '4 Mbps de promedio son 43.2 GB al día');
+    });
+
+    it('sin datos el resumen queda vacío', () => {
+        const r = m.resumirGraficas([{ fecha: 'a', rx: null, bajadaMbps: null, subidaMbps: null }], m.prepararConsumo([]));
+        assert.deepEqual(r, { senal: null, bajada: null, subida: null, consumoDiario: null });
+    });
+});
+
 function crearServicio({ demo = false, olt = true, mk = true, falla = {} } = {}) {
     const guardadas = [];
     const contextos = [];
@@ -205,6 +235,8 @@ describe('servicio de mediciones', () => {
         assert.equal(datos.serie.length, 169);
         assert.deepEqual(datos.plan, { bajadaMbps: 15, subidaMbps: 15 });
         assert.deepEqual(datos.consumo.total, { bajadaGb: 1, subidaGb: 0.1 });
+        assert.deepEqual(datos.resumen.consumoDiario, { bajadaGb: 10.8, subidaGb: 1.08 });
+        assert.equal(datos.resumen.senal.promedio, -20);
         assert.equal(pedidos[0][2].toISOString(), '2026-12-11T12:05:00.000Z');
         assert.equal((await servicio.graficas(1, 'cualquiera')).rango, '24h');
     });
