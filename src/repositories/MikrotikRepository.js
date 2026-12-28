@@ -19,6 +19,15 @@ class MikrotikRepository {
         return /** @type {any[]} */ (filas)[0] || null;
     }
 
+    /** IP del cliente y, si no tiene, la de su ONU. @param {number} clienteId */
+    async ipParaPing(clienteId) {
+        const [filas] = await this.conexion.query(`
+            SELECT c.id, c.ip, o.ip AS ip_onu
+            FROM clientes c LEFT JOIN onus o ON o.cliente_id = c.id
+            WHERE c.id = ?`, [clienteId]);
+        return /** @type {any[]} */ (filas)[0] || null;
+    }
+
     /** Otro cliente que ya tenga esa IP. @param {string} ip @param {number} clienteId */
     async clienteConIp(ip, clienteId) {
         const [filas] = await this.conexion.query(
