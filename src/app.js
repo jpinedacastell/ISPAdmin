@@ -72,6 +72,11 @@ app.use(logger('dev'));
 app.use('/js', express.static(path.join(__dirname, 'public/js')));
 app.use('/css', express.static(path.join(__dirname, 'public/css')));
 app.use('/img', express.static(path.join(__dirname, '../public/img')));
+// Librerías del navegador servidas desde node_modules (sin depender de un CDN)
+const LIBRERIAS = ['bootstrap', 'select2', 'select2-bootstrap-5-theme', 'sweetalert2', 'chart.js'];
+for (const libreria of LIBRERIAS) {
+  app.use(`/vendor/${libreria}`, express.static(path.join(__dirname, '../node_modules', libreria, 'dist'), { maxAge: '7d' }));
+}
 app.use(express.static('public'));
 
 // Healthcheck antes de sesión y CSRF para que no cree sesiones ni cookies

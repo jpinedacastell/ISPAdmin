@@ -334,7 +334,9 @@ describe('servicio de la OLT', () => {
     it('se refresca sola en segundo plano y se puede detener', async () => {
         const { servicio, lecturas } = crearServicio();
         const detener = servicio.mantenerActualizado(20);
-        await new Promise((r) => setTimeout(r, 70));
+        // Se espera a que haya dos lecturas en vez de un tiempo fijo (en CI puede ir lento)
+        const limite = Date.now() + 2000;
+        while (lecturas() < 2 && Date.now() < limite) await new Promise((r) => setTimeout(r, 10));
         detener();
         const hechas = lecturas();
         assert.ok(hechas >= 2, `lecturas: ${hechas}`);
