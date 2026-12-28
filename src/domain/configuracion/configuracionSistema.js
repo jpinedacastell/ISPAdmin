@@ -12,7 +12,9 @@ const CONFIG_POR_DEFECTO = Object.freeze({
         email: 'info@conetxahn.com'
     }),
     // La función de cortes empieza apagada
-    cortesHabilitados: false
+    cortesHabilitados: false,
+    // Capacidad del enlace a internet en Mbps (sin definir al inicio)
+    enlaceMbps: null
 });
 
 const LIMITES = Object.freeze({
@@ -28,7 +30,8 @@ const LIMITES = Object.freeze({
     DIAS_VENCIMIENTO_MAX: 90,
     DIAS_GRACIA_CORTE_MIN: 0,
     DIAS_GRACIA_CORTE_MAX: 60,
-    PREFIJO_MAX: 10
+    PREFIJO_MAX: 10,
+    ENLACE_MBPS_MAX: 100000
 });
 
 // Tipos de imagen aceptados para el logo y su extensión
@@ -135,8 +138,24 @@ const REGLAS_FACTURACION = Object.freeze([
 /** @param {ReturnType<typeof normalizarFacturacion>} datos */
 const validarFacturacion = (datos) => primerError(datos, REGLAS_FACTURACION);
 
+/**
+ * Capacidad del enlace en Mbps. Vacío quiere decir sin definir.
+ * @param {unknown} valor
+ * @returns {{ mbps: number | null, error: string | null }}
+ */
+function leerEnlaceMbps(valor) {
+    const texto = String(valor ?? '').trim();
+    if (!texto) return { mbps: null, error: null };
+    const mbps = Number(texto);
+    if (!Number.isInteger(mbps) || mbps < 1 || mbps > LIMITES.ENLACE_MBPS_MAX) {
+        return { mbps: null, error: `La capacidad debe ser un número entero entre 1 y ${LIMITES.ENLACE_MBPS_MAX} Mbps.` };
+    }
+    return { mbps, error: null };
+}
+
 module.exports = {
     CONFIG_POR_DEFECTO,
+    leerEnlaceMbps,
     LIMITES,
     FORMATOS_LOGO,
     LOGO_TAMANO_MAX_BYTES,

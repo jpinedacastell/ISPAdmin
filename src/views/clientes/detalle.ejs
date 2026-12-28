@@ -646,9 +646,13 @@
                             </div>
                             <div id="avisoGraficas" class="alert alert-light border small d-none"></div>
                             <div id="cajaGraficas">
-                                <h6 class="fw-semibold mb-1">Señal de la ONU <small class="text-muted fw-normal">(dBm)</small></h6>
+                                <h6 class="fw-semibold mb-1">Disponibilidad <small class="text-muted fw-normal">(tiempo con la ONU en línea)</small></h6>
+                                <div id="disponibilidadCliente" class="mb-4 small"></div>
+                                <h6 class="fw-semibold mb-0">Señal de la ONU <small class="text-muted fw-normal">(dBm)</small></h6>
+                                <div class="small text-muted mb-1" id="resumenSenal"></div>
                                 <div class="grafica-cliente mb-4"><canvas id="graficaSenal" role="img" aria-label="Señal de la ONU"></canvas></div>
-                                <h6 class="fw-semibold mb-1">Velocidad <small class="text-muted fw-normal">(Mbps, promedio)</small></h6>
+                                <h6 class="fw-semibold mb-0">Velocidad <small class="text-muted fw-normal">(Mbps, promedio)</small></h6>
+                                <div class="small text-muted mb-1" id="resumenVelocidad"></div>
                                 <div class="grafica-cliente mb-4"><canvas id="graficaVelocidad" role="img" aria-label="Velocidad"></canvas></div>
                                 <h6 class="fw-semibold mb-0">Consumo por día <small class="text-muted fw-normal">(GB)</small></h6>
                                 <div class="small text-muted mb-1" id="totalConsumo"></div>

@@ -17,7 +17,8 @@ const {
     normalizarEmpresa,
     validarEmpresa,
     normalizarFacturacion,
-    validarFacturacion
+    validarFacturacion,
+    leerEnlaceMbps
 } = require('../domain/configuracion/configuracionSistema');
 
 router.get('/perfil', verifyToken, async (req, res) => {
@@ -109,6 +110,23 @@ router.post('/configuracion/cortes', verifyToken, async (req, res) => {
         req.flash('error_msg', 'No se pudo guardar la configuración.');
     }
     res.redirect('/configuracion?tab=facturacion');
+});
+
+// Capacidad del enlace a internet (para la gráfica de tráfico del dashboard)
+router.post('/configuracion/enlace', verifyToken, async (req, res) => {
+    const { mbps, error } = leerEnlaceMbps(req.body?.enlace_mbps);
+    if (error) {
+        req.flash('error_msg', error);
+        return res.redirect('/configuracion?tab=general');
+    }
+    try {
+        await configuracionService.guardarEnlace(mbps);
+        req.flash('success_msg', mbps ? `Capacidad del enlace guardada: ${mbps} Mbps.` : 'Se quitó la capacidad del enlace.');
+    } catch (err) {
+        console.error('Error al guardar la capacidad del enlace:', err);
+        req.flash('error_msg', 'No se pudo guardar la configuración.');
+    }
+    res.redirect('/configuracion?tab=general');
 });
 
 // Logo

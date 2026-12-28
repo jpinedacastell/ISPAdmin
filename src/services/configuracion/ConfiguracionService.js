@@ -59,6 +59,12 @@ class ConfiguracionService {
         this.cache.delete(this.claveCache());
     }
 
+    /** @param {number | null} mbps */
+    async guardarEnlace(mbps) {
+        await this.repo.guardarEnlace(mbps);
+        this.cache.delete(this.claveCache());
+    }
+
     obtenerFacturacion() {
         return this.repo.obtenerFacturacion();
     }

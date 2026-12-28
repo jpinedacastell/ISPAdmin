@@ -82,6 +82,44 @@ class MedicionRepository {
         return /** @type {any[]} */ (filas);
     }
 
+    /** Estado de la ONU en cada medición. @param {number} clienteId @param {Date} desde */
+    async estadosOnu(clienteId, desde) {
+        const [filas] = await this.conexion.query(`
+            SELECT medido_en, en_linea FROM mediciones_clientes
+            WHERE cliente_id = ? AND medido_en >= ? AND en_linea IS NOT NULL
+            ORDER BY medido_en`, [clienteId, desde]);
+        return /** @type {any[]} */ (filas);
+    }
+
+    /**
+     * Suma del tráfico de todos los clientes en cada medición, agrupada cada `segundosPorPunto`.
+     * @param {Date} desde @param {number} segundosPorPunto
+     */
+    async traficoRed(desde, segundosPorPunto) {
+        const [filas] = await this.conexion.query(`
+            SELECT FROM_UNIXTIME(FLOOR(UNIX_TIMESTAMP(medido_en) / ?) * ?) AS desde,
+                   AVG(total_bajada) AS bps_bajada, AVG(total_subida) AS bps_subida,
+                   MAX(total_bajada) AS pico_bajada
+            FROM (
+                SELECT medido_en, SUM(bps_bajada) AS total_bajada, SUM(bps_subida) AS total_subida
+                FROM mediciones_clientes
+                WHERE medido_en >= ? AND bps_bajada IS NOT NULL
+                GROUP BY medido_en
+            ) t
+            GROUP BY FLOOR(UNIX_TIMESTAMP(medido_en) / ?)
+            ORDER BY desde`, [segundosPorPunto, segundosPorPunto, desde, segundosPorPunto]);
+        return /** @type {any[]} */ (filas);
+    }
+
+    /** Cuántos clientes tenían tráfico medido en la última medición. */
+    async clientesEnUltimaMedicion() {
+        const [filas] = await this.conexion.query(`
+            SELECT COUNT(*) AS total FROM mediciones_clientes
+            WHERE bps_bajada IS NOT NULL
+              AND medido_en = (SELECT MAX(medido_en) FROM mediciones_clientes WHERE bps_bajada IS NOT NULL)`);
+        return Number(/** @type {any[]} */ (filas)[0]?.total || 0);
+    }
+
     /** Velocidad del plan del cliente, para la línea de referencia. @param {number} clienteId */
     async planDeCliente(clienteId) {
         const [filas] = await this.conexion.query(`

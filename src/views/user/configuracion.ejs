@@ -83,6 +83,26 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="col-lg-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">Enlace a internet</h6>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" action="/configuracion/enlace">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <div class="mb-3">
+                                    <label for="enlace_mbps" class="form-label">Capacidad de bajada (Mbps)</label>
+                                    <input type="number" class="form-control" id="enlace_mbps" name="enlace_mbps" min="1" max="<%= limites.ENLACE_MBPS_MAX %>" step="1"
+                                           value="<%= sistema.enlaceMbps || '' %>" placeholder="Ej. 500">
+                                    <div class="form-text">Se dibuja como línea en la gráfica de tráfico del dashboard, para ver si en las horas pico el enlace se queda corto. Déjelo vacío si no la quiere mostrar.</div>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
