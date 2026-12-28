@@ -55,4 +55,15 @@ router.post('/clientes/:id/quitar-ip', bloquearEnDemo(), async (req, res) => {
     }
 });
 
+// Ping desde el MikroTik hasta el equipo del cliente
+router.post('/clientes/:id/ping', bloquearEnDemo(), async (req, res) => {
+    const id = idValido(req.params.id);
+    if (!id) return res.status(400).json({ success: false, error: 'Cliente no válido' });
+    try {
+        res.json({ success: true, ...(await mikrotikService.ping(id)) });
+    } catch (error) {
+        responderError(res, error, 'hacer ping');
+    }
+});
+
 module.exports = router;

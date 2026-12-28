@@ -1,5 +1,6 @@
 // Acceso al MikroTik con los datos del .env (solo lectura por ahora)
 const { ejecutarEnMikrotik, ErrorMikrotik } = require('./apiRouterOS');
+const { comandoPing } = require('../../domain/mikrotik/ping');
 
 function accesoMikrotik() {
     const puerto = Number(process.env.MIKROTIK_PORT || 8729);
@@ -31,6 +32,11 @@ const mikrotik = {
             ['/queue/simple/print', '=.proplist=target,bytes,disabled']
         ]);
         return colas;
+    },
+    /** Ping desde el router (no cambia nada en la configuración) */
+    async ping(ip) {
+        const [respuestas] = await ejecutarEnMikrotik(accesoMikrotik(), [comandoPing(ip)]);
+        return respuestas;
     },
     async leerLista(lista) {
         const [entradas] = await ejecutarEnMikrotik(accesoMikrotik(), [

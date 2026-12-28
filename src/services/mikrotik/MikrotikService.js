@@ -1,6 +1,7 @@
 // @ts-check
 const { compararColas, ipDeTarget, LISTA_MOROSOS } = require('../../domain/mikrotik/colas');
 const { ipDeClienteValida } = require('../../domain/olt/onus');
+const { resumenPing } = require('../../domain/mikrotik/ping');
 
 class ErrorMikrotikServicio extends Error {
     /** @param {string} mensaje @param {number} estado */
@@ -24,6 +25,8 @@ class MikrotikService {
         this.ahora = ahora;
         /** @type {{ colas: any[], leidoEn: number } | null} */
         this.cache = null;
+        /** Clientes con un ping en curso, para no mandar varios a la vez */
+        this.pingsEnCurso = new Set();
     }
 
     /** La cuenta demo nunca habla con el MikroTik real. */
@@ -84,6 +87,31 @@ class MikrotikService {
         const antes = cliente.ip || null;
         await this.repo.guardarIp(clienteId, texto);
         return { cliente: `${cliente.nombre} ${cliente.apellido}`, ip: texto, antes };
+    }
+
+    /**
+     * Hace ping desde el MikroTik a la IP del cliente (o la de su ONU).
+     * @param {number} clienteId
+     */
+    async ping(clienteId) {
+        this.revisarAcceso();
+        const cliente = await this.repo.ipParaPing(clienteId);
+        if (!cliente) throw new ErrorMikrotikServicio('Cliente no encontrado', 404);
+        const ip = cliente.ip || cliente.ip_onu;
+        if (!ip) throw new ErrorMikrotikServicio('El cliente no tiene IP guardada', 400);
+        if (!ipDeClienteValida(ip)) throw new ErrorMikrotikServicio(`La IP ${ip} no es de la red de clientes`, 400);
+        if (this.pingsEnCurso.has(clienteId)) throw new ErrorMikrotikServicio('Ya hay un ping en curso para este cliente', 429);
+        this.pingsEnCurso.add(clienteId);
+        try {
+            return { ip, ...resumenPing(await this.mikrotik.ping(ip)) };
+        } catch (error) {
+            if (/not enough permissions/i.test(/** @type {Error} */ (error).message)) {
+                throw new ErrorMikrotikServicio('El usuario del MikroTik no tiene permiso para hacer ping (falta la política "test" en su grupo).', 403);
+            }
+            throw error;
+        } finally {
+            this.pingsEnCurso.delete(clienteId);
+        }
     }
 
     /** Quita la IP guardada del cliente (no toca el MikroTik). @param {number} clienteId */
